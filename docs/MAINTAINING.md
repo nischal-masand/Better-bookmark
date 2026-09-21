@@ -105,7 +105,7 @@ If the repository or workflow file is ever renamed, the trusted publisher must b
 | **Extension installed "unpacked", not from the Chrome Web Store** | Free and immediate. A store listing needs a developer fee, a review, store images and a hosted privacy policy. Possible later.                                                                                                                                                                                            |
 | **Autostart scripts are Windows-only**                            | They're PowerShell and live in the repository. Mac and Linux users start the app themselves or point their login-items mechanism at `npx better-bookmark`.                                                                                                                                                                |
 | **Tests run on a checked-in sample bookmarks file**               | So they run anywhere, including GitHub's machines with no Chrome installed. `BB_TEST_REAL_PROFILE=1 npm test` runs them against a copy of a real profile before a release.                                                                                                                                                |
-| **README screenshots taken from a demo library**                  | A throwaway library of ~30 public sites, run with `BB_DATA_DIR` pointed at a scratch folder, so the maintainer's real bookmarks never appear in the repository.                                                                                                                                                           |
+| **README screenshots show the maintainer's "AI things" folder**   | The maintainer chose these on purpose: all public sites, and a better showcase than a generic list. They are copied into a separate demo library (see "Regenerating the README screenshots"), so the real database and the rest of the real bookmarks never appear. Replaced the original demo library of ~30 dev sites.  |
 | **Trusted publishing instead of an npm token**                    | There's no secret to leak, store or rotate. npm is also restricting tokens that bypass 2FA (account actions from August 2026, direct publishing from January 2027), and trusted publishing is its recommended replacement.                                                                                                |
 | **Direct `npm publish` rather than staged publishing**            | Staged publishing would require approving every release on npmjs.com with the security key. Direct publishing is safe enough here because only the maintainer can push tags to the repository. To tighten it later: untick **Allow npm publish** on npm and change `npm publish` to `npm stage publish` in `release.yml`. |
 | **Prettier, no ESLint; LF line endings**                          | TypeScript's strict settings already catch most of what ESLint would. The tree had mixed Windows and Unix line endings; `.gitattributes` now keeps it consistent.                                                                                                                                                         |
@@ -158,12 +158,30 @@ git ls-files | grep -Ei '(^|/)data/|\.db|thumbs/|icons/' | grep -v '^extension/i
 
 The npm package is limited by the `files` list in `package.json` to `bin/`, `dist/`, `web/dist/` and `extension/`, plus the README, license and `package.json`. Check with `npm pack --dry-run` before publishing by hand.
 
+## Regenerating the README screenshots
+
+The pictures in `docs/images/` come from a separate demo copy of the app, never from the real library. The helper scripts are not in the repository, because one of them reads the real Chrome profile. These are the steps to rebuild them:
+
+1. **Build a demo `Bookmarks` file in a scratch folder.** Copy just the "Bookmarks bar/AI things" folder out of the real profile, split it into three subfolders (_UI kits_, _Agent skills & MCP_, _Motion & video_), add two deliberately broken links for the Dead links picture, give every entry fresh ids, strip tracking parameters such as `utm_*` and `fbclid` from the links, and sign the file with `computeChecksum` from `server/src/chrome/checksum.ts`.
+2. **Run the demo on a different port**, never 8765:
+
+   ```bash
+   BB_PORT=8799 BB_DATA_DIR=<scratch>/data BB_BOOKMARKS_PATH=<scratch>/Bookmarks npx tsx server/src/index.ts
+   ```
+
+   The different port matters. The real extension talks only to `127.0.0.1:8765`, so it can never see the demo's deletes, and nothing done in the demo can reach real Chrome. It also leaves the autostarted real server alone.
+
+3. **Add demo tags, favourites, a note and two hidden duplicates** through the app's own API (`/api/bookmarks/batch`, `PATCH /api/bookmarks/:id`).
+4. **Capture with headless Chrome using a throwaway profile folder**, at 1440×900. Close-ups (a card, dialogs, the popup) are taken at double resolution. The extension popup is `extension/popup.html` opened as a file, with the `chrome.*` calls and the server reply stubbed. The "Extension connected" picture comes from acting as the extension against the demo server (`/api/ext/ops`, then `/api/ext/results`).
+5. **Shrink the PNGs** with `sharp` (`.png({ palette: true })`). The files drop to roughly a third of their size.
+
 ## History
 
 - **2026-09-21: v1.0 public.** Git repository created; MIT license, public `package.json` metadata, tests switched to a checked-in sample file, CI on Windows, macOS and Linux, Prettier, `CONTRIBUTING.md`, `SECURITY.md`, issue templates, README screenshots from a demo library. Pushed to GitHub.
 - **2026-09-21: v1.1, one-command install.** Server bundle, `npx better-bookmark` entry point, per-user data folder, extension copy, bundle smoke test, release workflow. Merged through pull request #1 with all checks green.
 - **2026-09-21: npm.** npm account created with 2FA; version 1.1.0 published by hand; trusted publisher connected to `release.yml`; publishing access set to the strictest option.
 - **2026-09-21: extension 1.1.0.** The toolbar button became the way into the library: an **Open library** button first, sync status and a **Sync now** link underneath. Renamed from "Better Bookmark Sync" to "Better Bookmark" and given a bookmark icon. Not yet in an npm release.
+- **2026-09-21: README feature tour.** New screenshots from the maintainer's "AI things" folder, and a picture-led tour of the hover controls, hide vs delete, the extension, search, details, bulk actions, dead links and the light theme. The npm page picks up the new README at the next release.
 
 ## Not done yet / ideas
 

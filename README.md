@@ -3,9 +3,19 @@
 [![CI](https://github.com/nischal-masand/Better-bookmark/actions/workflows/ci.yml/badge.svg)](https://github.com/nischal-masand/Better-bookmark/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A self-hosted bookmark manager that mirrors your Chrome bookmarks — folder structure intact — and gives them thumbnails, full-text search, tags and notes. Everything runs on this machine. Nothing is sent to any service.
+Your Chrome bookmarks as a wall of real thumbnails, with their folders intact, search that reads the pages themselves, tags and notes, and changes that reach Chrome on their own. Everything runs on your own computer. The only sites it ever contacts are the ones you bookmarked.
 
-![The library view](docs/images/library.png)
+![The library view: a folder of AI tools as a grid of thumbnails](docs/images/library.png)
+
+- **A live mirror of Chrome.** Every folder, exactly as Chrome has it. Save a bookmark in Chrome and it appears here within seconds.
+- **Real previews.** Each page is fetched from the site itself. Pages with no preview image get a card in the site's own brand colour instead of a grey box.
+- **Search what the pages say,** not just their titles.
+- **Everything is one hover away.** Select, delete, hide, open the details or favourite, right on the thumbnail.
+- **Hide or delete, your choice.** Hiding is private to this app and undoable. Deleting removes the bookmark from Chrome too.
+- **Two-way with Chrome,** through a small companion extension that checks before it deletes anything.
+- **Finds dead links for you,** and keeps them apart from sites that only block robots.
+- **Tags, notes, favourites, bulk actions and keyboard shortcuts.**
+- **Private by design.** It runs only at 127.0.0.1, with no account, no telemetry and no outside services.
 
 ---
 
@@ -51,6 +61,90 @@ Installing the dev dependencies takes about 250 MB. A checkout keeps its library
 
 ---
 
+## A quick tour
+
+### Every card is a control panel
+
+Hover over a card and everything you can do to it appears on the thumbnail.
+
+<p align="center"><img src="docs/images/card-actions.png" width="290" alt="A card with its hover controls showing: a checkbox, and delete, hide, details and favourite buttons"></p>
+
+| Control                 | What it does                                              | Key |
+| ----------------------- | --------------------------------------------------------- | --- |
+| Checkbox (top left)     | Selects the card. Shift-click selects everything between. | `x` |
+| Bin                     | Deletes the bookmark, here **and in Chrome**              |     |
+| Eye with a line through | Hides it from this library. Chrome is not touched.        | `e` |
+| **i**                   | Opens the details panel: tags, notes and the page's text  | `o` |
+| Star                    | Adds it to Favourites                                     | `f` |
+
+Click anywhere else on the card to open the page. `j` and `k` move between cards and `Enter` opens the one you are on.
+
+### Hide it, or delete it for good
+
+There are two buttons because there are two different jobs.
+
+|                | **Hide** (eye)            | **Delete** (bin)                                                                             |
+| -------------- | ------------------------- | -------------------------------------------------------------------------------------------- |
+| Affects        | This library only         | This library **and Chrome**                                                                  |
+| Undo           | Any time, from **Hidden** | No, so it asks first                                                                         |
+| Tags and notes | Kept                      | Kept until Chrome confirms the delete. If Chrome refuses, the bookmark comes back with them. |
+
+<p align="center"><img src="docs/images/confirm-delete.png" width="432" alt="The confirmation shown before a bookmark is deleted from Chrome"></p>
+
+A whole folder can go too. Hover over it in the sidebar and click its eye to exclude it. It vanishes from every view, from search and from folder counts, and **its sites are never contacted again**. **Settings** lists excluded folders, each with a Restore button.
+
+<p align="center"><img src="docs/images/exclude-folder.png" width="248" alt="The sidebar's folder tree, with the exclude button showing beside a folder"></p>
+
+### Changes reach Chrome, safely
+
+When you delete or move a bookmark here, Chrome makes the same change, through a small companion extension. Its toolbar button is also the quickest way into your library.
+
+<p align="center"><img src="docs/images/extension-popup.png" width="272" alt="The extension's toolbar popup: an Open library button and a green In sync with Chrome line"></p>
+
+- **Works while Chrome is running.** Changes land within seconds, through Chrome's own bookmarks API.
+- **Asks for one permission, `bookmarks`.** It talks only to the app on your own computer and never sees page content or your history.
+- **Checks before it deletes.** It matches the web address against the bookmark in Chrome first, so it won't remove the wrong one.
+- **Nothing is lost if it isn't installed.** Changes wait in a queue, and a banner explains how to finish them: install the extension (the steps are right there), or, with Chrome closed, **Apply now** writes them straight into Chrome's bookmarks file after backing it up.
+- **New bookmarks show up instantly.** It passes Chrome's own bookmark events back to the app.
+
+![The banner shown while changes are waiting to reach Chrome, with the extension setup steps expanded](docs/images/pending-changes.png)
+
+Setup takes a minute: see [Installing the extension](#installing-the-extension).
+
+### Search what the pages say
+
+The search box covers titles, descriptions, web addresses, your notes **and the readable text of every page**, so you can find a bookmark by something it said. Matches are highlighted in place.
+
+![Searching for "tailwind" across page text](docs/images/search.png)
+
+Most of these don't mention Tailwind in their title. They matched on the text of the page itself.
+
+### Details, tags and notes
+
+The details panel (**i**, or `o`) shows a bigger preview, tags, private notes that save as you type, the Chrome folder the bookmark lives in, when you saved it, and an extract of the page. **Refetch** reads the page again whenever you want.
+
+![The details panel for Remotion, with tags, a note and the Chrome folder](docs/images/details.png)
+
+### Change many at once
+
+Tick one card and every click after that adds to the selection. The bar at the bottom hides, favourites, tags, moves or deletes the whole selection. Moving into another folder, as shown here, moves the bookmarks in Chrome too.
+
+![Three cards selected, with the Move to menu listing Chrome's folders](docs/images/selection.png)
+
+### Dead links, sorted for you
+
+Each link is checked when its preview is fetched. The ones that are truly gone, a 404 or a domain that no longer exists, go under **Dead links**, and **Remove all** clears them in one go (they move to **Hidden**, so any of them can come back). Sites that only refuse robots are kept in a separate list, so this one can be trusted.
+
+![The Dead links view with two broken links](docs/images/link-health.png)
+
+### Your way: light or dark, grid or list, grouped by folder
+
+**Group by folder** splits a folder into one section per subfolder. The card size slider has six steps, and the app remembers every choice.
+
+![The AI things folder in light mode, grouped into its subfolders](docs/images/grouped-light.png)
+
+---
+
 ## How syncing works
 
 The server reads Chrome's own `Bookmarks` file, wherever your platform keeps it:
@@ -63,9 +157,9 @@ The server reads Chrome's own `Bookmarks` file, wherever your platform keeps it:
 
 Every profile with a Bookmarks file is found automatically — you should not need to set anything. `BB_BOOKMARKS_PATH` is there if you keep Chrome somewhere unusual.
 
-It watches that file and re-imports whenever Chrome saves it, so a bookmark you add in Chrome shows up here **within about three seconds**. No extension to install, and it works whether or not Chrome is running.
+It watches that file and re-imports whenever Chrome saves it, so a bookmark you add in Chrome shows up here **within about three seconds**. Reading needs no extension and works whether or not Chrome is running.
 
-Sync is **one-way — Chrome to the app.** Chrome's file is opened read-only and never written to, so there is no way for this app to corrupt your bookmarks. That also means tags, notes and favourites you add here live only here.
+Syncing is **read-only**: it never writes to Chrome's file, so a sync cannot damage your bookmarks. The only changes that ever reach Chrome are deletes and moves you make on purpose, applied by the companion extension or by **Apply now** (see [Two-way sync with Chrome](#two-way-sync-with-chrome)). Tags, notes, favourites and hiding live only here.
 
 Chrome's GUIDs are the identity, so the app tracks a bookmark correctly through renames and moves. Three cases are worth knowing:
 
@@ -182,6 +276,8 @@ With `npx` the folder is refreshed from the installed package every time the app
 
 **4. Check it worked.** Click the bookmark icon. The popup should show a green dot and "In sync with Chrome". In the app, **Settings → Chrome write-back** shows a green "Extension connected". Allow up to a minute for it to connect the first time.
 
+<p align="center"><img src="docs/images/extension-connected.png" width="498" alt="Settings, Chrome write-back: a green Extension connected badge"></p>
+
 From then on the toolbar button is the quickest way in: **Open library** opens the library, or jumps to its tab if one is already open. Underneath, a single line shows whether Chrome and the library are in sync, with a **Sync now** link that pushes any waiting changes to Chrome and re-reads Chrome's bookmarks.
 
 **Updating.** When the app is upgraded, its next start refreshes the extension folder; in a checkout, `git pull` does. Chrome only reads that folder when it starts, though, so restart Chrome or click the reload arrow on the extension's card in `chrome://extensions`. The version number on that card shows which one Chrome is actually running.
@@ -202,7 +298,7 @@ From then on the toolbar button is the quickest way in: **Open library** opens t
 
 It is not a blind file edit:
 
-- The original is **backed up** to `data/backups/` first
+- The original is **backed up** to `backups/` in [your data folder](#where-your-library-lives) first
 - The file is **re-signed with Chrome's own MD5 checksum** — the implementation is verified against your real bookmarks file in the test suite, so Chrome accepts the result rather than treating it as externally modified
 - A delete whose **URL no longer matches** the node in the file is refused
 - The new file is parsed and re-checked before it replaces the original, and written via temp-file-and-rename so a crash mid-write cannot truncate it
@@ -237,11 +333,7 @@ This is the whole point of the project, so it is worth being precise:
 
 ## Searching
 
-The search box runs over titles, descriptions, URLs, your notes, **and the readable text of the pages themselves** — so you can find a bookmark by something it said, not just by its title. Matches are highlighted in context.
-
-![Searching across page text](docs/images/search.png)
-
-Fastify is in those results because the word appears in its page body, not in its title or URL.
+The search box runs over titles, descriptions, URLs, your notes, **and the readable text of the pages themselves** — so you can find a bookmark by something it said, not just by its title (see [the tour](#search-what-the-pages-say)). Matches are highlighted in context.
 
 Filters can be mixed with free text:
 
