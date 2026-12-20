@@ -138,6 +138,7 @@ export function failedCount(): number {
 export const recordResults = db.transaction((results: OpResult[]) => {
   const now = Date.now()
   let applied = 0
+  let hadFailure = false
 
   for (const result of results) {
     const op = db
@@ -178,12 +179,15 @@ export const recordResults = db.transaction((results: OpResult[]) => {
       op.id,
     )
 
-    // A delete that will not happen must not leave the bookmark hidden, or it
-    // vanishes from the library while still sitting in Chrome.
-    if (exhausted && op.op === 'delete' && op.bookmark_id) {
-      db.prepare('UPDATE user_data SET hidden = 0 WHERE bookmark_id = ?').run(op.bookmark_id)
-    }
+    // A delete that cannot reach Chrome leaves the bookmark hidden. Putting it
+    // back was worse: you asked for it gone, it went, and some minutes later it
+    // reappeared with no explanation — the failure notice lives in Settings,
+    // which nobody has open. It stays out of the library, the banner says it is
+    // still in Chrome, and the Hidden view restores it in one click.
+    if (exhausted) hadFailure = true
   }
+
+  if (hadFailure) bus.emitEvent({ type: 'ops', pending: pendingCount() })
 
   return applied
 })
@@ -198,16 +202,15 @@ export function retryFailedOps(): number {
   return info.changes
 }
 
+/**
+ * Discards the failures without touching the bookmarks. Discarding means "stop
+ * trying to tell Chrome", not "undo what I asked for", so a deleted bookmark
+ * stays hidden; the Hidden view is where it comes back from.
+ */
 export function clearFailedOps(): number {
-  const rows = db
-    .prepare("SELECT bookmark_id AS id FROM bookmark_ops WHERE state = 'failed'")
-    .all() as Array<{
-    id: number | null
-  }>
-  for (const row of rows) {
-    if (row.id) db.prepare('UPDATE user_data SET hidden = 0 WHERE bookmark_id = ?').run(row.id)
-  }
-  return db.prepare("DELETE FROM bookmark_ops WHERE state = 'failed'").run().changes
+  const info = db.prepare("DELETE FROM bookmark_ops WHERE state = 'failed'").run()
+  if (info.changes) bus.emitEvent({ type: 'ops', pending: pendingCount() })
+  return info.changes
 }
 
 export function failedOpDetails(): Array<{

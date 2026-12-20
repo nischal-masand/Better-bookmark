@@ -213,7 +213,8 @@ export function SettingsDialog({
                   <TriangleAlert className="mt-px size-3.5 shrink-0" />
                   <span>
                     {ops!.failed} change{ops!.failed === 1 ? '' : 's'} could not be applied in
-                    Chrome. Those bookmarks have been put back.
+                    Chrome. Those bookmarks stay hidden here and are still in Chrome — restore them
+                    from Hidden if you want them back.
                   </span>
                 </div>
                 <ul className="mt-1.5 space-y-0.5">

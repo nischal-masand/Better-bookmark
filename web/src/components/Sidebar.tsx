@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  AppWindow,
   Archive,
   Bookmark as BookmarkIcon,
   ChevronRight,
@@ -252,6 +253,14 @@ export function Sidebar({
         />
         {flagRow('favorite', <Star className="size-3.5" />, 'Favourites', status?.favorites)}
         {flagRow('untagged', <Inbox className="size-3.5" />, 'Untagged')}
+        {(status?.open ?? 0) > 0 &&
+          flagRow(
+            'open',
+            <AppWindow className="size-3.5" />,
+            'Open in a tab',
+            status?.open,
+            'text-emerald-400/80',
+          )}
         {(status?.local ?? 0) > 0 &&
           flagRow('local', <Sparkles className="size-3.5" />, 'Added here', status?.local)}
 

@@ -5,6 +5,7 @@ export type AppEvent =
   | { type: 'enriched'; bookmarkId: number }
   | { type: 'queue'; pending: number; failed: number }
   | { type: 'ops'; pending: number }
+  | { type: 'tabs'; open: number }
 
 class Bus extends EventEmitter {
   emitEvent(event: AppEvent): void {

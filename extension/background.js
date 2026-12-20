@@ -8,7 +8,8 @@
  * overwritten, because Chrome holds its bookmarks in memory.
  *
  * It also relays Chrome's own bookmark events back, so adding a bookmark shows
- * up in the library immediately instead of on the next file poll.
+ * up in the library immediately instead of on the next file poll, and reports
+ * which URLs are open so the library can mark those bookmarks.
  */
 
 const SERVER = 'http://127.0.0.1:8765'
@@ -100,6 +101,37 @@ async function drain() {
   }
 }
 
+/**
+ * Reports the URLs open in Chrome. The app keeps them in memory only and uses
+ * them to mark bookmarks you already have open; nothing is stored or sent
+ * anywhere else. Debounced because switching tabs fires a burst of events.
+ */
+let tabTimer = null
+function reportTabs() {
+  clearTimeout(tabTimer)
+  tabTimer = setTimeout(async () => {
+    try {
+      const tabs = await chrome.tabs.query({})
+      const urls = tabs.map((tab) => tab.url).filter((url) => url?.startsWith('http'))
+      await api('/api/ext/tabs', {
+        method: 'POST',
+        body: JSON.stringify({ version: VERSION, urls }),
+      })
+    } catch {
+      // Server not running, or no permission yet. The next event tries again.
+    }
+  }, 500)
+}
+
+for (const event of [
+  chrome.tabs.onCreated,
+  chrome.tabs.onRemoved,
+  chrome.tabs.onUpdated,
+  chrome.tabs.onReplaced,
+]) {
+  event.addListener(reportTabs)
+}
+
 /** Tells the app that Chrome's bookmarks changed, so it re-reads them now. */
 let relayTimer = null
 function relayChange() {
@@ -124,7 +156,10 @@ for (const event of [
 // keeps this alive. One minute is the floor Chrome allows.
 chrome.alarms.create(POLL_ALARM, { periodInMinutes: 1 })
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === POLL_ALARM) drain()
+  if (alarm.name !== POLL_ALARM) return
+  drain()
+  // The app forgets the tab list when it restarts, so re-send it periodically.
+  reportTabs()
 })
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -143,3 +178,4 @@ chrome.action.onClicked.addListener(drain)
 // within a couple of seconds rather than waiting for the next alarm.
 setInterval(drain, 2500)
 drain()
+reportTabs()

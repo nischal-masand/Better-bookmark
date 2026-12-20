@@ -41,6 +41,8 @@ interface Props {
   bookmark: Bookmark
   view: 'grid' | 'list'
   cardWidth: number
+  /** Draw the generated card for every bookmark instead of its page preview. */
+  minimalThumbs: boolean
   active: boolean
   selected: boolean
   /** True once anything is selected: a plain click then toggles, not opens. */
@@ -138,6 +140,7 @@ export const BookmarkCard = memo(function BookmarkCard({
   bookmark,
   view,
   cardWidth,
+  minimalThumbs,
   active,
   selected,
   selecting,
@@ -152,7 +155,20 @@ export const BookmarkCard = memo(function BookmarkCard({
     ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]/45'
     : active
       ? 'border-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/40'
-      : 'border-[var(--color-line)]'
+      : bookmark.open
+        ? 'border-emerald-400/55 ring-1 ring-emerald-400/25'
+        : 'border-[var(--color-line)]'
+
+  // Green dot, the universal "this is live right now". A bookmark you already
+  // have open is the one you do not need to click.
+  const openDot = bookmark.open && (
+    <span
+      title="Open in a Chrome tab right now"
+      className="inline-flex shrink-0 items-center gap-1 text-emerald-400"
+    >
+      <span className="size-1.5 rounded-full bg-emerald-400" />
+    </span>
+  )
 
   // While a selection is active, clicking a card extends it rather than
   // navigating away — otherwise one stray click loses the whole selection.
@@ -242,10 +258,17 @@ export const BookmarkCard = memo(function BookmarkCard({
         className={`group flex items-center gap-3 rounded-xl border bg-[var(--color-surface)] px-3 py-2.5 transition hover:bg-[var(--color-surface-2)] ${ring}`}
       >
         {checkbox}
-        <Thumb bookmark={bookmark} className="size-11 shrink-0 rounded-lg" />
+        {/* At 44px a letterboxed picture is unreadable either way, so it crops. */}
+        <Thumb
+          bookmark={bookmark}
+          fit="cover"
+          minimal={minimalThumbs}
+          className="size-11 shrink-0 rounded-lg"
+        />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h3 className="truncate text-[13px] font-medium">{bookmark.title}</h3>
+            {openDot}
             <StatusBadge bookmark={bookmark} />
             {bookmark.local && (
               <span className="shrink-0 text-[9px] uppercase tracking-wider text-[var(--color-ink-faint)]">
@@ -296,7 +319,24 @@ export const BookmarkCard = memo(function BookmarkCard({
       style={{ boxShadow: 'var(--shadow-card)' }}
       className={`group lift relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border bg-[var(--color-surface)] hover:border-[var(--color-line-strong)] hover:[box-shadow:var(--shadow-card-hover)] ${ring}`}
     >
-      <Thumb bookmark={bookmark} className="aspect-[16/10] w-full" />
+      {/* 16:9 is within a hair of the 1.91:1 that og:image images are published
+          at, so the common case fills the frame with almost nothing cut off. */}
+      <div className="relative">
+        <Thumb bookmark={bookmark} minimal={minimalThumbs} className="aspect-[16/9] w-full" />
+        {bookmark.open && (
+          // Solid green rather than a tinted overlay, so it reads against any
+          // og:image. It gives the corner up to the hover buttons.
+          <span className="absolute right-2 top-2 flex items-center gap-1.5 rounded-md bg-emerald-500 px-2 py-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-white shadow-lg shadow-black/25 transition group-hover:opacity-0">
+            <span className="size-1.5 rounded-full bg-white" />
+            Open
+          </span>
+        )}
+        {bookmark.local && (
+          <span className="absolute bottom-2 left-2 rounded-md border border-white/15 bg-black/40 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-white/80 backdrop-blur">
+            Added here
+          </span>
+        )}
+      </div>
 
       <div className="absolute left-2 top-2 z-10">{checkbox}</div>
 
@@ -306,12 +346,6 @@ export const BookmarkCard = memo(function BookmarkCard({
         {detailButton}
         <StarButton bookmark={bookmark} onToggle={onToggleFavorite} />
       </div>
-
-      {bookmark.local && (
-        <span className="absolute bottom-2 left-2 rounded-md border border-white/15 bg-black/40 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-white/80 backdrop-blur">
-          Added here
-        </span>
-      )}
 
       <div className="flex min-h-0 flex-1 flex-col p-3.5">
         <h3 className={`line-clamp-2 font-medium leading-snug ${spec.titleClass}`}>

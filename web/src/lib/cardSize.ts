@@ -38,42 +38,42 @@ export function cardSpec(width: number): CardSpec {
         titleClass: 'text-[12px]',
         descriptionClass: 'text-[11px]',
         clamp: 'line-clamp-2',
-        skeletonHeight: 224,
+        skeletonHeight: 212,
       }
     case 260:
       return {
         titleClass: 'text-[13.5px]',
         descriptionClass: 'text-[11.5px]',
         clamp: 'line-clamp-2',
-        skeletonHeight: 272,
+        skeletonHeight: 256,
       }
     case 320:
       return {
         titleClass: 'text-[14.5px]',
         descriptionClass: 'text-[12px]',
         clamp: 'line-clamp-3',
-        skeletonHeight: 330,
+        skeletonHeight: 310,
       }
     case 380:
       return {
         titleClass: 'text-[15px]',
         descriptionClass: 'text-[12px]',
         clamp: 'line-clamp-3',
-        skeletonHeight: 380,
+        skeletonHeight: 356,
       }
     case 440:
       return {
         titleClass: 'text-[16px]',
         descriptionClass: 'text-[12.5px]',
         clamp: 'line-clamp-3',
-        skeletonHeight: 430,
+        skeletonHeight: 402,
       }
     default:
       return {
         titleClass: 'text-[17px]',
         descriptionClass: 'text-[13px]',
         clamp: 'line-clamp-4',
-        skeletonHeight: 480,
+        skeletonHeight: 450,
       }
   }
 }

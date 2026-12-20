@@ -65,7 +65,9 @@ Deletes and moves are queued into `bookmark_ops` (`lib/ops.ts`) and applied by w
 1. **The extension** (`extension/background.js`) polls `/api/ext/ops`, applies each through `chrome.bookmarks`, and reports to `/api/ext/results`. It treats `chrome_id` as a _hint_ and verifies the URL against the live node before anything destructive — node ids are renumbered by a profile rebuild — falling back to a URL search.
 2. **"Apply now"** (`chrome/writer.ts`) edits the `Bookmarks` file directly, and only with Chrome fully closed. It backs up first, re-signs with Chrome's own MD5 (`chrome/checksum.ts`), refuses a delete whose URL no longer matches, re-parses before replacing, and writes temp-file-and-rename.
 
-**The invariant across both: a delete hides the row first and only destroys it once Chrome confirms.** Deleting up front would mean a failed op silently resurrects the bookmark on the next sync, stripped of its tags and notes. After `MAX_OP_ATTEMPTS`, a failed delete un-hides so it cannot vanish from the library while still sitting in Chrome.
+**The invariant across both: a delete hides the row first and only destroys it once Chrome confirms.** Deleting up front would mean a failed op silently resurrects the bookmark on the next sync, stripped of its tags and notes.
+
+A delete that never reaches Chrome (exhausted after `MAX_OP_ATTEMPTS`, or discarded) **leaves the bookmark hidden**. It used to un-hide, on the reasoning that a bookmark still in Chrome should not be missing from the library — but in practice the bookmark reappeared minutes after you asked for it gone, with the only explanation buried in Settings. The failure is surfaced in the main banner instead, and the Hidden view restores it in one click. Nothing silently un-hides: hiding is only ever undone by an explicit action.
 
 An extension is required rather than merely convenient: Chrome holds bookmarks in memory and rewrites the file on its own schedule, so anything written underneath it is silently overwritten.
 

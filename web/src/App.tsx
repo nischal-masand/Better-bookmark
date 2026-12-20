@@ -67,6 +67,7 @@ export function App() {
   )
   const [theme, setTheme] = usePersisted<'dark' | 'light'>('bb.theme', 'dark')
   const [groupPref, setGroupPref] = usePersisted<'on' | 'off'>('bb.group', 'on')
+  const [thumbs, setThumbs] = usePersisted<'preview' | 'minimal'>('bb.thumbs', 'preview')
   const [detailId, setDetailId] = useState<number | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
@@ -131,6 +132,14 @@ export function App() {
   const groups = useMemo(
     () => (grouping ? groupByFolder(items, scope, folders.data ?? []) : null),
     [grouping, items, scope, folders.data],
+  )
+
+  // A folder with no subfolders collapses into a single "Not in a subfolder"
+  // section, and a heading stretched over the entire view labels nothing. One
+  // real subfolder still earns its heading — that one is a way to drill in.
+  const sections = useMemo(
+    () => (groups && (groups.length > 1 || groups[0]?.guid) ? groups : null),
+    [groups],
   )
 
   const indexOf = useMemo(() => new Map(items.map((item, index) => [item.id, index])), [items])
@@ -420,6 +429,13 @@ export function App() {
     setAddOpen(true)
   }
 
+  // Bare URLs, one per line: every app linkifies those, and whoever receives
+  // them can paste the lot straight into a browser or a script.
+  const copySelection = () => {
+    const urls = items.filter((item) => selected.has(item.id)).map((item) => item.url)
+    void navigator.clipboard.writeText(urls.join('\n'))
+  }
+
   const renderCards = (subset: Bookmark[]) => (
     <div
       className={view === 'grid' ? undefined : 'flex flex-col gap-1.5'}
@@ -433,6 +449,7 @@ export function App() {
               bookmark={bookmark}
               view={view}
               cardWidth={cardWidth}
+              minimalThumbs={thumbs === 'minimal'}
               active={index === activeIndex}
               selected={selected.has(bookmark.id)}
               selecting={selected.size > 0}
@@ -472,6 +489,8 @@ export function App() {
           onSort={setSort}
           view={view}
           onView={setView}
+          thumbs={thumbs}
+          onThumbs={setThumbs}
           grouped={grouping}
           onGrouped={(value) => setGroupPref(value ? 'on' : 'off')}
           onAdd={openAdd}
@@ -491,6 +510,8 @@ export function App() {
               error={offlineError}
               extensionPath={ops.data.extensionPath}
               onApplyOffline={() => applyOffline.mutate()}
+              onRetry={() => void api.retryOps().then(refreshAll)}
+              onDiscard={() => void api.clearOps().then(refreshAll)}
             />
           )}
 
@@ -535,9 +556,9 @@ export function App() {
             >
               <Skeletons view={view} cardWidth={cardWidth} />
             </div>
-          ) : groups ? (
+          ) : sections ? (
             <div className="space-y-8">
-              {groups.map((group) => (
+              {sections.map((group) => (
                 <section key={group.key}>
                   <div className="mb-3 flex items-center gap-2">
                     <button
@@ -630,6 +651,7 @@ export function App() {
           folders={folders.data ?? []}
           busy={batch.isPending}
           onAction={runBatch}
+          onCopy={copySelection}
           onClear={() => {
             setSelected(new Set())
             setLastPicked(null)

@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, EyeOff, FolderInput, RotateCcw, Star, Tag, Trash2, X } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  EyeOff,
+  FolderInput,
+  RotateCcw,
+  Star,
+  Tag,
+  Trash2,
+  X,
+} from 'lucide-react'
 import type { BatchAction, FolderNode } from '../lib/api'
 
 interface Props {
@@ -9,6 +20,8 @@ interface Props {
   folders: FolderNode[]
   busy: boolean
   onAction: (action: BatchAction, options?: { folderGuid?: string | null; tags?: string[] }) => void
+  /** Puts the selection on the clipboard as a Markdown list. */
+  onCopy: () => void
   onClear: () => void
   onSelectAll: () => void
 }
@@ -154,9 +167,11 @@ export function SelectionBar({
   folders,
   busy,
   onAction,
+  onCopy,
   onClear,
   onSelectAll,
 }: Props) {
+  const [copied, setCopied] = useState(false)
   const divider = <span className="h-4 w-px bg-[var(--color-line)]" />
 
   return (
@@ -203,6 +218,19 @@ export function SelectionBar({
         >
           <Star className="size-3.5" />
           Favourite
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onCopy()
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 1500)
+          }}
+          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] text-[var(--color-ink-muted)] transition hover:bg-[var(--color-surface-2)] hover:text-[var(--color-ink)]"
+        >
+          {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
+          {copied ? 'Copied' : 'Copy links'}
         </button>
 
         <TagMenu onApply={(tags) => onAction('tag', { tags })} />

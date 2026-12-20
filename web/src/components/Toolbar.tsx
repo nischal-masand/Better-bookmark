@@ -1,12 +1,14 @@
 import { forwardRef } from 'react'
 import {
   Group,
+  Image,
   LayoutGrid,
   List,
   Moon,
   Plus,
   RefreshCw,
   Search,
+  Square,
   Sun,
   Ungroup,
   X,
@@ -24,6 +26,9 @@ interface Props {
   onSort: (value: SortKey) => void
   view: 'grid' | 'list'
   onView: (value: 'grid' | 'list') => void
+  /** Page previews, or the calmer generated card for every bookmark. */
+  thumbs: 'preview' | 'minimal'
+  onThumbs: (value: 'preview' | 'minimal') => void
   /** null when the current view has no folder hierarchy to group by. */
   grouped: boolean | null
   onGrouped: (value: boolean) => void
@@ -43,6 +48,11 @@ const SORTS: Array<{ value: SortKey; label: string }> = [
   { value: 'relevance', label: 'Best match' },
 ]
 
+const THUMB_MODES = [
+  { value: 'preview', label: 'Show page previews', icon: Image },
+  { value: 'minimal', label: 'Minimal cards', icon: Square },
+] as const
+
 const iconButton =
   'grid size-8 place-items-center rounded-lg border border-[var(--color-line)] text-[var(--color-ink-muted)] transition hover:border-[var(--color-line-strong)] hover:text-[var(--color-ink)]'
 
@@ -56,6 +66,8 @@ export const Toolbar = forwardRef<HTMLInputElement, Props>(function Toolbar(
     onSort,
     view,
     onView,
+    thumbs,
+    onThumbs,
     grouped,
     onGrouped,
     onAdd,
@@ -150,6 +162,41 @@ export const Toolbar = forwardRef<HTMLInputElement, Props>(function Toolbar(
               ) : (
                 <List className="size-3.5" />
               )}
+            </button>
+          ))}
+        </div>
+
+        {grouped !== null && (
+          <button
+            type="button"
+            onClick={() => onGrouped(!grouped)}
+            aria-pressed={grouped}
+            aria-label={grouped ? 'Stop grouping by folder' : 'Group by folder'}
+            title={grouped ? 'Stop grouping by folder' : 'Group by folder'}
+            className={`${iconButton} ${
+              grouped ? 'border-[var(--color-line-strong)] text-[var(--color-ink)]' : ''
+            }`}
+          >
+            {grouped ? <Ungroup className="size-3.5" /> : <Group className="size-3.5" />}
+          </button>
+        )}
+
+        <div className="flex items-center rounded-lg border border-[var(--color-line)] p-0.5">
+          {THUMB_MODES.map((mode) => (
+            <button
+              key={mode.value}
+              type="button"
+              aria-label={mode.label}
+              title={mode.label}
+              aria-pressed={thumbs === mode.value}
+              onClick={() => onThumbs(mode.value)}
+              className={`grid size-7 place-items-center rounded-[6px] transition ${
+                thumbs === mode.value
+                  ? 'bg-[var(--color-surface-2)] text-[var(--color-ink)]'
+                  : 'text-[var(--color-ink-faint)] hover:text-[var(--color-ink)]'
+              }`}
+            >
+              <mode.icon className="size-3.5" />
             </button>
           ))}
         </div>

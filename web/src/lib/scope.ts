@@ -1,7 +1,15 @@
 import type { ListParams, SortKey } from './api'
 
 export type ScopeFlag =
-  'favorite' | 'untagged' | 'dead' | 'blocked' | 'unreachable' | 'hidden' | 'archived' | 'local'
+  | 'favorite'
+  | 'untagged'
+  | 'open'
+  | 'dead'
+  | 'blocked'
+  | 'unreachable'
+  | 'hidden'
+  | 'archived'
+  | 'local'
 
 export type Scope =
   | { type: 'all' }
@@ -12,6 +20,7 @@ export type Scope =
 const FLAG_TITLES: Record<ScopeFlag, string> = {
   favorite: 'Favourites',
   untagged: 'Untagged',
+  open: 'Open in a tab',
   dead: 'Dead links',
   blocked: 'Blocked by the site',
   unreachable: 'Could not be reached',
@@ -44,6 +53,7 @@ export function scopeSubtitle(scope: Scope): string | null {
         hidden: 'Kept out of every other view. Restore anything you want back.',
         archived: 'Deleted in Chrome. Tags and notes are still here if you re-add them.',
         local: 'Added in this app, so Chrome does not have them.',
+        open: 'Bookmarks you already have open in Chrome right now.',
         favorite: null,
         untagged: null,
       }[scope.flag]

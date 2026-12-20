@@ -1,3 +1,4 @@
+import { isTabOpen, openTabHashes } from './tabs.ts'
 import { db } from '../db/index.ts'
 import type { LinkStatus } from './linkStatus.ts'
 import { BM25_WEIGHTS, parseQuery } from './search.ts'
@@ -25,6 +26,8 @@ export interface BookmarkDTO {
   httpStatus: number | null
   archived: boolean
   local: boolean
+  /** Currently open in a Chrome tab, as last reported by the extension. */
+  open: boolean
   fetched: boolean
   tags: Array<{ id: number; name: string; color: string }>
   snippet?: string
@@ -120,6 +123,16 @@ function buildFilters(opts: ListOptions) {
   } else {
     where.push(NOT_HIDDEN)
     where.push(NOT_IN_EXCLUDED_FOLDER)
+  }
+
+  if (flags.has('open')) {
+    const hashes = openTabHashes()
+    // No report, no matches — better an empty view than silently showing all.
+    if (hashes.length === 0) where.push('1 = 0')
+    else {
+      where.push(`b.url_hash IN (${hashes.map(() => '?').join(',')})`)
+      params.push(...hashes)
+    }
   }
 
   if (flags.has('favorite') || flags.has('starred')) where.push('u.favorite = 1')
@@ -222,6 +235,7 @@ function toDTO(row: Row, tags: BookmarkDTO['tags']): BookmarkDTO {
     httpStatus: row.http_status,
     archived: row.present === 0,
     local: row.source === 'local',
+    open: isTabOpen(row.url),
     fetched: row.fetched_at !== null,
     tags,
     ...(row.snippet ? { snippet: row.snippet } : {}),
@@ -404,11 +418,14 @@ export function excludedFolders(): Array<{
 
 /** Counts for the sidebar, all respecting hiding and folder exclusions. */
 export function libraryCounts() {
+  const hashes = openTabHashes()
+  const placeholders = hashes.length ? hashes.map(() => '?').join(',') : "''"
   return db
     .prepare(
       `SELECT
          COUNT(*) FILTER (WHERE b.present = 1 AND visible) AS visible,
          COUNT(*) FILTER (WHERE b.present = 1 AND visible AND u.favorite = 1) AS favorites,
+         COUNT(*) FILTER (WHERE b.present = 1 AND visible AND b.url_hash IN (${placeholders})) AS open,
          COUNT(*) FILTER (WHERE b.present = 1 AND visible AND m.link_status = 'dead') AS dead,
          COUNT(*) FILTER (WHERE b.present = 1 AND visible AND m.link_status = 'blocked') AS blocked,
          COUNT(*) FILTER (WHERE b.present = 1 AND visible AND m.link_status = 'unreachable') AS unreachable,
@@ -424,9 +441,10 @@ export function libraryCounts() {
        LEFT JOIN user_data u ON u.bookmark_id = b.id
        LEFT JOIN metadata  m ON m.bookmark_id = b.id`,
     )
-    .get() as {
+    .get(...hashes) as {
     visible: number
     favorites: number
+    open: number
     dead: number
     blocked: number
     unreachable: number

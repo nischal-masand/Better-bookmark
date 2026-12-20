@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Better Bookmark",
   "version": "1.1.0",
-  "description": "Opens your Better Bookmark library, and keeps deletes and moves made there in sync with Chrome.",
-  "permissions": ["bookmarks", "alarms"],
+  "description": "Opens your Better Bookmark library, marks the pages you already have open, and keeps deletes and moves made there in sync with Chrome.",
+  "permissions": ["bookmarks", "alarms", "tabs"],
   "host_permissions": ["http://127.0.0.1:8765/*"],
   "icons": {
     "16": "icons/16.png",

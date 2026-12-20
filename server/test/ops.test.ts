@@ -131,10 +131,15 @@ await call('DELETE', `/api/bookmarks/${doomed.id}`)
 for (let attempt = 0; attempt < 3; attempt++) await runExtension('fail')
 
 check('row is intact after a failed delete', exists(doomed.id), true)
-check('and is un-hidden rather than lost', isHidden(doomed.id), false)
+// You asked for it gone and it went; a bookmark reappearing minutes later
+// because Chrome could not be reached is the surprise, not the safety.
+check('and stays hidden rather than reappearing', isHidden(doomed.id), true)
 check('failure is reported', (await call('GET', '/api/ops')).body.failed, 1)
 await call('POST', '/api/ops/clear')
 check('failures can be cleared', (await call('GET', '/api/ops')).body.failed, 0)
+check('discarding the failure leaves it hidden', isHidden(doomed.id), true)
+await call('PATCH', `/api/bookmarks/${doomed.id}`, { hidden: false })
+check('and the Hidden view can put it back', isHidden(doomed.id), false)
 
 // ---------------------------------------------------------------- batch move
 console.log('\n-- batch move')

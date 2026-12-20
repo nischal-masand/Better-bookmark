@@ -12,6 +12,7 @@ import {
   listBookmarks,
 } from '../lib/queries.ts'
 import { indexBookmark } from '../lib/search.ts'
+import { recordOpenTabs } from '../lib/tabs.ts'
 import { domainOf, isWebUrl, urlHash } from '../lib/url.ts'
 import { isPaused, queueStats, requeue } from '../enrich/worker.ts'
 import {
@@ -421,6 +422,7 @@ export async function apiRoutes(app: FastifyInstance): Promise<void> {
     return {
       bookmarks: counts.visible,
       favorites: counts.favorites,
+      open: counts.open,
       dead: counts.dead,
       blocked: counts.blocked,
       unreachable: counts.unreachable,
@@ -498,6 +500,22 @@ export async function apiRoutes(app: FastifyInstance): Promise<void> {
   app.post('/api/ext/changed', async (req) => {
     noteExtensionSeen((req.body as { version?: string } | undefined)?.version)
     await syncNow().catch(() => undefined)
+    return { ok: true }
+  })
+
+  /**
+   * The URLs open in Chrome right now. Kept in memory only (lib/tabs.ts) and
+   * used to mark those bookmarks in the library as already open.
+   */
+  app.post('/api/ext/tabs', (req) => {
+    const body = z
+      .object({
+        version: z.string().max(40).optional(),
+        urls: z.array(z.string().max(2000)).max(500),
+      })
+      .parse(req.body)
+    noteExtensionSeen(body.version)
+    recordOpenTabs(body.urls)
     return { ok: true }
   })
 

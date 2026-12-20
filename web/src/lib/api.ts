@@ -33,6 +33,8 @@ export interface Bookmark {
   httpStatus: number | null
   archived: boolean
   local: boolean
+  /** Open in a Chrome tab right now. */
+  open: boolean
   fetched: boolean
   tags: Tag[]
   snippet?: string
@@ -75,6 +77,7 @@ export type BatchAction =
 export interface Status {
   bookmarks: number
   favorites: number
+  open: number
   dead: number
   blocked: number
   unreachable: number
