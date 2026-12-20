@@ -52,16 +52,14 @@ Setting up a new computer:
 2. Get the code: `git clone https://github.com/nischal-masand/Better-bookmark.git`, then `cd Better-bookmark` and `npm install`.
 3. Tell Git who is committing, once per computer: `git config --global user.name "Nischal Masand"` and `git config --global user.email` with the maintainer's own address.
 4. Sending changes back to GitHub needs a sign-in on that computer. The first `git push` opens a browser window to sign in to the `nischal-masand` account. The sign-in is the maintainer's to do.
-5. Check it works: `npm test`, then `npm run dev` and open `http://127.0.0.1:5173`.
+5. Check it works: `npm test`, then `npm run demo` and open `http://localhost:5173`.
 6. For the redesign: `git switch ui-experiments` and open the files in `experiments/` in a browser.
 
-**The library is per computer.** `data/` is never in Git, so a new computer starts with an empty library and fills it from _that_ computer's Chrome bookmarks. Tags, notes and hidden bookmarks from another computer do not follow. To work on the code without touching the local Chrome profile, run against the sample file and a throwaway data folder (PowerShell):
+**The library is per computer.** `data/` is never in Git, so a new computer starts with an empty library and fills it from _that_ computer's Chrome bookmarks. Tags, notes and hidden bookmarks from another computer do not follow.
 
-```powershell
-$env:BB_BOOKMARKS_PATH = "server/test/fixtures/Bookmarks"; $env:BB_DATA_DIR = "$env:TEMP\bb-scratch"; npm run dev
-```
+**`npm run demo` is the way to work on the UI without Chrome or the extension.** It runs the app with live reloading on a sample library: about a hundred public links from the maintainer's "AI things" folder, sorted into six folders with subfolders, plus two deliberately broken links for the Dead links view. It never reads the computer's own Chrome profile and keeps its data in `demo-data/` (not in Git); `npm run demo -- --reset` starts it over. Its server runs on port 8799, never 8765, so an installed extension can never act on it. Pictures are fetched from the sites themselves, so on a network that blocks that, cards fall back to plain generated ones. The sample is `demo/Bookmarks`, built from the real folder the same way as the README screenshots' demo below, with personal and tracking links removed.
 
-**On a work computer,** company settings may block parts of the setup: installing Node, Chrome's Developer mode (needed to load the extension), or reaching npm through a company proxy. The code, the tests and the prototype pages need none of those. Anything that publishes (a push to `main`, a release) is still the maintainer's call, wherever it is done from.
+**On a work computer,** company settings may block parts of the setup: installing Node, Chrome's Developer mode (needed to load the extension), or reaching npm through a company proxy. The code, the tests, `npm run demo` and the prototype pages need none of those. Anything that publishes (a push to `main`, a release) is still the maintainer's call, wherever it is done from.
 
 ## Releasing a new version
 
@@ -208,6 +206,7 @@ The pictures in `docs/images/` come from a separate demo copy of the app, never 
 - **2026-09-21: README feature tour.** New screenshots from the maintainer's "AI things" folder, and a picture-led tour of the hover controls, hide vs delete, the extension, search, details, bulk actions, dead links and the light theme. The npm page picks up the new README at the next release.
 - **2026-10-03 to 10-06: redesign prototypes.** Four rounds of clickable design prototypes; picks and open questions in [`REDESIGN.md`](REDESIGN.md).
 - **2026-12-20: open tabs, copy links, calmer cards.** Bookmarks open in a Chrome tab get a green dot (the extension reports open tabs; the list is kept in memory only, never saved). **Copy links** copies a selection as a Markdown list. Pictures that would be cropped too hard are shown whole against a blurred copy, and a toolbar switch shows plain generated cards instead. A delete that never reaches Chrome now leaves the bookmark hidden and says so in the main banner. The extension gained the "tabs" permission, so existing users must press reload on it at `chrome://extensions` once.
+- **2026-12-20: `npm run demo`.** A sample library from the "AI things" folder, for UI work on a computer without the real profile or the extension. Also fixed `npm run dev`, where every change made through Vite's page (tag, hide, favourite) was refused as cross-origin: Vite's proxy now passes its own page's requests on as the server's own.
 - **2026-12-20: prototypes saved.** The redesign prototype pages copied into `experiments/` on the `ui-experiments` branch, so they are not tied to one claude.ai account.
 
 ## Not done yet / ideas

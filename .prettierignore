@@ -5,3 +5,5 @@ docs/images/
 package-lock.json
 server/test/fixtures/
 experiments/
+demo/
+demo-data/
