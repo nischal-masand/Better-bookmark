@@ -4,16 +4,18 @@ A record of how this project is published, what accounts and settings are involv
 
 ## At a glance
 
-| What                     | Where                                                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| Source code (public)     | [github.com/nischal-masand/Better-bookmark](https://github.com/nischal-masand/Better-bookmark) |
-| Installable package      | [npmjs.com/package/better-bookmark](https://www.npmjs.com/package/better-bookmark)             |
-| GitHub account           | `nischal-masand`                                                                               |
-| npm account              | `nischalmasand` (no hyphen)                                                                    |
-| License                  | MIT                                                                                            |
-| Latest published version | 1.1.0, published by hand on 2026-09-21 from commit `a0819a3` on `main`                         |
-| Automatic checks         | `.github/workflows/ci.yml`: every push to `main` and every pull request                        |
-| Automatic publishing     | `.github/workflows/release.yml`: runs when a `vX.Y.Z` tag is pushed                            |
+| What                     | Where                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------- |
+| Source code (public)     | [github.com/nischal-masand/Better-bookmark](https://github.com/nischal-masand/Better-bookmark)      |
+| Installable package      | [npmjs.com/package/better-bookmark](https://www.npmjs.com/package/better-bookmark)                  |
+| GitHub account           | `nischal-masand`                                                                                    |
+| npm account              | `nischalmasand` (no hyphen)                                                                         |
+| License                  | MIT                                                                                                 |
+| Latest published version | 1.1.0, published by hand on 2026-09-21 from commit `a0819a3` on `main`                              |
+| Automatic checks         | `.github/workflows/ci.yml`: every push to `main` and every pull request                             |
+| Automatic publishing     | `.github/workflows/release.yml`: runs when a `vX.Y.Z` tag is pushed                                 |
+| Work in progress         | A new look for the library: [`REDESIGN.md`](REDESIGN.md), prototypes on the `ui-experiments` branch |
+| Not yet released         | Everything in History after 2026-09-21's npm entry is on `main` but not in an npm release           |
 
 ## Glossary
 
@@ -39,6 +41,27 @@ Where the user's library is stored:
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `npx`         | Windows `%APPDATA%\better-bookmark` · macOS `~/Library/Application Support/better-bookmark` · Linux `~/.local/share/better-bookmark` |
 | Source clone  | `data/` inside the project folder                                                                                                    |
+
+## Working from another computer
+
+The maintainer works on this project from more than one computer. Everything needed to carry on lives in this repository: `AGENTS.md`, this file and `REDESIGN.md`. An AI assistant's own memory, and the claude.ai prototype pages, stay with the computer and account they were made on. So when a lasting decision is made, write it here too, not only in the assistant's memory.
+
+Setting up a new computer:
+
+1. Install **Git** (git-scm.com) and **Node.js** 20.11 or newer, the LTS download from nodejs.org.
+2. Get the code: `git clone https://github.com/nischal-masand/Better-bookmark.git`, then `cd Better-bookmark` and `npm install`.
+3. Tell Git who is committing, once per computer: `git config --global user.name "Nischal Masand"` and `git config --global user.email` with the maintainer's own address.
+4. Sending changes back to GitHub needs a sign-in on that computer. The first `git push` opens a browser window to sign in to the `nischal-masand` account. The sign-in is the maintainer's to do.
+5. Check it works: `npm test`, then `npm run dev` and open `http://127.0.0.1:5173`.
+6. For the redesign: `git switch ui-experiments` and open the files in `experiments/` in a browser.
+
+**The library is per computer.** `data/` is never in Git, so a new computer starts with an empty library and fills it from _that_ computer's Chrome bookmarks. Tags, notes and hidden bookmarks from another computer do not follow. To work on the code without touching the local Chrome profile, run against the sample file and a throwaway data folder (PowerShell):
+
+```powershell
+$env:BB_BOOKMARKS_PATH = "server/test/fixtures/Bookmarks"; $env:BB_DATA_DIR = "$env:TEMP\bb-scratch"; npm run dev
+```
+
+**On a work computer,** company settings may block parts of the setup: installing Node, Chrome's Developer mode (needed to load the extension), or reaching npm through a company proxy. The code, the tests and the prototype pages need none of those. Anything that publishes (a push to `main`, a release) is still the maintainer's call, wherever it is done from.
 
 ## Releasing a new version
 
@@ -94,21 +117,22 @@ If the repository or workflow file is ever renamed, the trusted publisher must b
 
 ## Decisions and why
 
-| Decision                                                          | Why                                                                                                                                                                                                                                                                                                                       |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **MIT license**                                                   | The most permissive and familiar choice, with the least friction for contributors.                                                                                                                                                                                                                                        |
-| **Source install first (v1.0), `npx` second (v1.1)**              | The repository could go public immediately. The riskier packaging change (moving where user data lives) was done separately and carefully, before anyone had data to migrate.                                                                                                                                             |
-| **One npm package for every OS**                                  | The package is plain JavaScript. The only platform-specific parts, `better-sqlite3` and `sharp`, download the right native binary for each user's OS and CPU at install time. No separate Windows or Mac builds are needed.                                                                                               |
-| **Server bundled with esbuild**                                   | `tsc` can't compile this codebase (imports carry `.ts` extensions), and shipping `tsx` to users would be slow. The bundle also means users install only the two native modules (45 packages total) instead of the whole dev toolchain.                                                                                    |
-| **Library stored in the per-user folder under `npx`**             | `npx` runs from npm's cache, which npm clears on its own schedule. A database stored beside the code would eventually disappear with every bookmark, tag and note in it.                                                                                                                                                  |
-| **Extension copied into the data folder under `npx`**             | Chrome reloads an unpacked extension from disk on every launch, so the folder users point Chrome at must outlive npm's cache. It's re-copied on every start, so upgrading the app upgrades the extension.                                                                                                                 |
-| **Extension installed "unpacked", not from the Chrome Web Store** | Free and immediate. A store listing needs a developer fee, a review, store images and a hosted privacy policy. Possible later.                                                                                                                                                                                            |
-| **Autostart scripts are Windows-only**                            | They're PowerShell and live in the repository. Mac and Linux users start the app themselves or point their login-items mechanism at `npx better-bookmark`.                                                                                                                                                                |
-| **Tests run on a checked-in sample bookmarks file**               | So they run anywhere, including GitHub's machines with no Chrome installed. `BB_TEST_REAL_PROFILE=1 npm test` runs them against a copy of a real profile before a release.                                                                                                                                                |
-| **README screenshots show the maintainer's "AI things" folder**   | The maintainer chose these on purpose: all public sites, and a better showcase than a generic list. They are copied into a separate demo library (see "Regenerating the README screenshots"), so the real database and the rest of the real bookmarks never appear. Replaced the original demo library of ~30 dev sites.  |
-| **Trusted publishing instead of an npm token**                    | There's no secret to leak, store or rotate. npm is also restricting tokens that bypass 2FA (account actions from August 2026, direct publishing from January 2027), and trusted publishing is its recommended replacement.                                                                                                |
-| **Direct `npm publish` rather than staged publishing**            | Staged publishing would require approving every release on npmjs.com with the security key. Direct publishing is safe enough here because only the maintainer can push tags to the repository. To tighten it later: untick **Allow npm publish** on npm and change `npm publish` to `npm stage publish` in `release.yml`. |
-| **Prettier, no ESLint; LF line endings**                          | TypeScript's strict settings already catch most of what ESLint would. The tree had mixed Windows and Unix line endings; `.gitattributes` now keeps it consistent.                                                                                                                                                         |
+| Decision                                                              | Why                                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MIT license**                                                       | The most permissive and familiar choice, with the least friction for contributors.                                                                                                                                                                                                                                        |
+| **Source install first (v1.0), `npx` second (v1.1)**                  | The repository could go public immediately. The riskier packaging change (moving where user data lives) was done separately and carefully, before anyone had data to migrate.                                                                                                                                             |
+| **One npm package for every OS**                                      | The package is plain JavaScript. The only platform-specific parts, `better-sqlite3` and `sharp`, download the right native binary for each user's OS and CPU at install time. No separate Windows or Mac builds are needed.                                                                                               |
+| **Server bundled with esbuild**                                       | `tsc` can't compile this codebase (imports carry `.ts` extensions), and shipping `tsx` to users would be slow. The bundle also means users install only the two native modules (45 packages total) instead of the whole dev toolchain.                                                                                    |
+| **Library stored in the per-user folder under `npx`**                 | `npx` runs from npm's cache, which npm clears on its own schedule. A database stored beside the code would eventually disappear with every bookmark, tag and note in it.                                                                                                                                                  |
+| **Extension copied into the data folder under `npx`**                 | Chrome reloads an unpacked extension from disk on every launch, so the folder users point Chrome at must outlive npm's cache. It's re-copied on every start, so upgrading the app upgrades the extension.                                                                                                                 |
+| **Extension installed "unpacked", not from the Chrome Web Store**     | Free and immediate. A store listing needs a developer fee, a review, store images and a hosted privacy policy. Possible later.                                                                                                                                                                                            |
+| **Autostart scripts are Windows-only**                                | They're PowerShell and live in the repository. Mac and Linux users start the app themselves or point their login-items mechanism at `npx better-bookmark`.                                                                                                                                                                |
+| **Tests run on a checked-in sample bookmarks file**                   | So they run anywhere, including GitHub's machines with no Chrome installed. `BB_TEST_REAL_PROFILE=1 npm test` runs them against a copy of a real profile before a release.                                                                                                                                                |
+| **README screenshots show the maintainer's "AI things" folder**       | The maintainer chose these on purpose: all public sites, and a better showcase than a generic list. They are copied into a separate demo library (see "Regenerating the README screenshots"), so the real database and the rest of the real bookmarks never appear. Replaced the original demo library of ~30 dev sites.  |
+| **Trusted publishing instead of an npm token**                        | There's no secret to leak, store or rotate. npm is also restricting tokens that bypass 2FA (account actions from August 2026, direct publishing from January 2027), and trusted publishing is its recommended replacement.                                                                                                |
+| **Direct `npm publish` rather than staged publishing**                | Staged publishing would require approving every release on npmjs.com with the security key. Direct publishing is safe enough here because only the maintainer can push tags to the repository. To tighten it later: untick **Allow npm publish** on npm and change `npm publish` to `npm stage publish` in `release.yml`. |
+| **One Chrome folder per bookmark; tags for filing in several places** | Chrome gives each bookmark exactly one folder. The same link in two folders is two separate bookmarks, which then drift apart when one is edited or deleted. So "put this in several places" is done with the library's own tags, which stay in the library and are never written to Chrome. Agreed 2026-11-24.           |
+| **Prettier, no ESLint; LF line endings**                              | TypeScript's strict settings already catch most of what ESLint would. The tree had mixed Windows and Unix line endings; `.gitattributes` now keeps it consistent.                                                                                                                                                         |
 
 ## Troubleshooting
 
@@ -182,8 +206,15 @@ The pictures in `docs/images/` come from a separate demo copy of the app, never 
 - **2026-09-21: npm.** npm account created with 2FA; version 1.1.0 published by hand; trusted publisher connected to `release.yml`; publishing access set to the strictest option.
 - **2026-09-21: extension 1.1.0.** The toolbar button became the way into the library: an **Open library** button first, sync status and a **Sync now** link underneath. Renamed from "Better Bookmark Sync" to "Better Bookmark" and given a bookmark icon. Not yet in an npm release.
 - **2026-09-21: README feature tour.** New screenshots from the maintainer's "AI things" folder, and a picture-led tour of the hover controls, hide vs delete, the extension, search, details, bulk actions, dead links and the light theme. The npm page picks up the new README at the next release.
+- **2026-10-03 to 10-06: redesign prototypes.** Four rounds of clickable design prototypes; picks and open questions in [`REDESIGN.md`](REDESIGN.md).
+- **2026-12-20: open tabs, copy links, calmer cards.** Bookmarks open in a Chrome tab get a green dot (the extension reports open tabs; the list is kept in memory only, never saved). **Copy links** copies a selection as a Markdown list. Pictures that would be cropped too hard are shown whole against a blurred copy, and a toolbar switch shows plain generated cards instead. A delete that never reaches Chrome now leaves the bookmark hidden and says so in the main banner. The extension gained the "tabs" permission, so existing users must press reload on it at `chrome://extensions` once.
+- **2026-12-20: prototypes saved.** The redesign prototype pages copied into `experiments/` on the `ui-experiments` branch, so they are not tied to one claude.ai account.
 
 ## Not done yet / ideas
+
+- **The redesign.** Next step is the maintainer's feedback on the round-four Night Archive prototype, then confirming the Card Catalog home screen. See [`REDESIGN.md`](REDESIGN.md).
+- **Save the current page from the extension's popup**, agreed but not built: one Chrome folder picker plus a free tag field (see the folders and tags decision above). Never create a second Chrome bookmark for the same link.
+- **Next release:** bump the extension's own version in `extension/manifest.json` along with `package.json`. It is still 1.1.0 although it gained the "tabs" permission.
 
 - **Chrome Web Store listing** for the extension, which would remove the Developer-mode "Load unpacked" step for users.
 - **Autostart on macOS and Linux** (a `launchd` plist and a systemd user unit).

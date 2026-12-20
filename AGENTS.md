@@ -4,6 +4,10 @@ Guidance for AI coding agents (Claude Code, Cursor, Codex, Copilot, Gemini and o
 
 For accounts, the release process, the decisions behind the setup, and troubleshooting, see [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
+## Start here
+
+The maintainer works from more than one computer, and an assistant's memory does not travel between them. Before starting work, read in `docs/MAINTAINING.md` the **At a glance** table, **History** and **Not done yet / ideas** for where things stand. If the work touches the look of the app, read [`docs/REDESIGN.md`](docs/REDESIGN.md) too. When a lasting decision is made, record it in those files, not only in your own memory. On a computer set up recently, **Working from another computer** in `docs/MAINTAINING.md` has the setup steps.
+
 ## Working with the maintainer
 
 - The maintainer prefers **plain-language explanations**. Lead with what happened and what they need to do; explain any unavoidable technical term in a sentence, with an everyday analogy if it helps. Avoid unexplained jargon (PR, CI, OIDC, tarball, bundle) in anything addressed to them.
