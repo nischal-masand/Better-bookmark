@@ -37,6 +37,7 @@
     "dev": "concurrently -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "cross-env BB_API_ONLY=1 tsx watch server/src/index.ts",
     "dev:web": "vite",
+    "demo": "node scripts/demo.mjs",
     "build": "npm run build:web && npm run build:server",
     "build:web": "vite build",
     "build:server": "node scripts/build-server.mjs",

@@ -4,3 +4,5 @@ web/dist/
 docs/images/
 package-lock.json
 server/test/fixtures/
+demo/
+demo-data/

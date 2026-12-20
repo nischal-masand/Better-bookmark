@@ -1,0 +1,1125 @@
+{
+   "checksum": "eb99cf63e43183420c81aa972aac735b",
+   "roots": {
+      "bookmark_bar": {
+         "children": [
+            {
+               "children": [
+                  {
+                     "children": [
+                        {
+                           "date_added": "13434287822848076",
+                           "date_last_used": "0",
+                           "guid": "629dba37-e5e3-4833-a59d-a3fcf63ee937",
+                           "id": "4",
+                           "name": "DESIGN.md Examples for AI Agents | Refero Styles",
+                           "type": "url",
+                           "url": "https://styles.refero.design/?q=futuristic+style"
+                        },
+                        {
+                           "date_added": "13434288423222465",
+                           "date_last_used": "0",
+                           "guid": "8293eb15-dcda-45ba-a9eb-d9d8d0373f13",
+                           "id": "5",
+                           "name": "playgrnd — tiny tools for making weird, beautiful things",
+                           "type": "url",
+                           "url": "https://www.playgrnd.tools/"
+                        },
+                        {
+                           "date_added": "13434378519468862",
+                           "date_last_used": "0",
+                           "guid": "99507b2f-3817-4730-9c44-f25dc5d42f7a",
+                           "id": "6",
+                           "name": "VoltAgent/awesome-design-md: A collection of DESIGN.md files analysis by popular brand design systems. Drop one into your project and let coding agents generate a matching UI.",
+                           "type": "url",
+                           "url": "https://github.com/VoltAgent/awesome-design-md/"
+                        },
+                        {
+                           "date_added": "13423607771556988",
+                           "date_last_used": "0",
+                           "guid": "7e06fd60-911c-4d25-ae7c-9a3b50975218",
+                           "id": "7",
+                           "name": "Etch Drawer – Nick Arce",
+                           "type": "url",
+                           "url": "https://nickarce.com/products/etch-drawer/"
+                        },
+                        {
+                           "date_added": "13434572049781955",
+                           "date_last_used": "0",
+                           "guid": "6d027f27-0877-4abd-977b-cdcd22304685",
+                           "id": "8",
+                           "name": "typoclast",
+                           "type": "url",
+                           "url": "https://typoclast.com/"
+                        },
+                        {
+                           "date_added": "13434582945321078",
+                           "date_last_used": "0",
+                           "guid": "c145dbfb-f181-481f-97a0-4cdaa400fbcb",
+                           "id": "9",
+                           "name": "Light Rails — pattern studio",
+                           "type": "url",
+                           "url": "https://light-stroke-rail.vercel.app/"
+                        },
+                        {
+                           "date_added": "13436743389333046",
+                           "date_last_used": "0",
+                           "guid": "d9b174df-037c-4db5-8cf2-8ad62ecf5c13",
+                           "id": "10",
+                           "name": "Make your own figure · hairline",
+                           "type": "url",
+                           "url": "https://hairline.lucasmarkes.com/skills"
+                        },
+                        {
+                           "date_added": "13438149165218641",
+                           "date_last_used": "0",
+                           "guid": "32682dce-5860-4569-a9e7-0e0f5d4a9cd5",
+                           "id": "11",
+                           "name": "Tilt to Peek",
+                           "type": "url",
+                           "url": "https://monoradio102.github.io/tilt-to-peek/?m=dish_s2.json"
+                        },
+                        {
+                           "date_added": "13440019099385955",
+                           "date_last_used": "0",
+                           "guid": "b9b345a0-237b-4d40-a2f1-9a7733ea95d1",
+                           "id": "12",
+                           "name": "Design Tool Gallery - Browse, Open, Remix | Brik",
+                           "type": "url",
+                           "url": "https://brik.space/gallery"
+                        },
+                        {
+                           "date_added": "13440019845557096",
+                           "date_last_used": "0",
+                           "guid": "50406d6b-7f7e-46df-ba88-36ee0b79661a",
+                           "id": "13",
+                           "name": "D Tools",
+                           "type": "url",
+                           "url": "https://light-stroke-rail.vercel.app/tools/"
+                        }
+                     ],
+                     "date_added": "13423607771556988",
+                     "date_last_used": "0",
+                     "date_modified": "13423607771556988",
+                     "guid": "e51b1ace-1175-4edc-9b6a-8b0e52095cf3",
+                     "id": "14",
+                     "name": "Design tools & galleries",
+                     "type": "folder"
+                  },
+                  {
+                     "children": [
+                        {
+                           "date_added": "13434287939954763",
+                           "date_last_used": "0",
+                           "guid": "c6d65de0-a650-4ee2-b5aa-5e45c77fbca8",
+                           "id": "15",
+                           "name": "Magic UI",
+                           "type": "url",
+                           "url": "https://magicui.design/"
+                        },
+                        {
+                           "date_added": "13434287943079110",
+                           "date_last_used": "0",
+                           "guid": "620b5d78-226f-412b-b185-b9069bb37ed0",
+                           "id": "16",
+                           "name": "shadcn/ui - The Foundation for your Design System",
+                           "type": "url",
+                           "url": "https://ui.shadcn.com/"
+                        },
+                        {
+                           "date_added": "13434287965112778",
+                           "date_last_used": "0",
+                           "guid": "d825680b-fcf0-4100-baee-d8bb03e4ee34",
+                           "id": "17",
+                           "name": "Aceternity UI — React & Tailwind CSS Component Library",
+                           "type": "url",
+                           "url": "https://ui.aceternity.com/"
+                        },
+                        {
+                           "date_added": "13434288039622660",
+                           "date_last_used": "0",
+                           "guid": "b95edcf1-ca65-4df0-a597-2213cfa625a9",
+                           "id": "18",
+                           "name": "Componentry — Beautiful Animated UI Components for React",
+                           "type": "url",
+                           "url": "https://componentry.dev/"
+                        },
+                        {
+                           "date_added": "13434288075855031",
+                           "date_last_used": "0",
+                           "guid": "e63923d0-a72d-4706-9190-2ceca2f0e477",
+                           "id": "19",
+                           "name": "HeroUI v3 (Previously NextUI) - Beautiful by default, customizable by design.",
+                           "type": "url",
+                           "url": "https://heroui.com/"
+                        },
+                        {
+                           "date_added": "13434288110244019",
+                           "date_last_used": "0",
+                           "guid": "29f535ea-83b1-42e3-b61b-9af803830cd7",
+                           "id": "20",
+                           "name": "Once UI Core – Once UI",
+                           "type": "url",
+                           "url": "https://once-ui.com/products/once-ui-core"
+                        },
+                        {
+                           "date_added": "13434288169506707",
+                           "date_last_used": "0",
+                           "guid": "de66e316-977f-4eea-8e50-fa92ab3f6c56",
+                           "id": "21",
+                           "name": "Motion-Primitives - UI kit to make beautiful, animated interfaces, faster.",
+                           "type": "url",
+                           "url": "https://motion-primitives.com/"
+                        },
+                        {
+                           "date_added": "13434288413363531",
+                           "date_last_used": "0",
+                           "guid": "65c2bd7e-aa03-40dc-b94d-9ce61345bf00",
+                           "id": "22",
+                           "name": "Astryx Design System",
+                           "type": "url",
+                           "url": "https://astryx.atmeta.com/"
+                        },
+                        {
+                           "date_added": "13434378656193121",
+                           "date_last_used": "0",
+                           "guid": "bdb50cac-f0d3-4b45-93b7-09e290546770",
+                           "id": "23",
+                           "name": "Three.js Components, Templates & Interactive Shaders | ThreeUI",
+                           "type": "url",
+                           "url": "https://threeui.com/browse"
+                        },
+                        {
+                           "date_added": "13431641521556586",
+                           "date_last_used": "0",
+                           "guid": "b271403b-1d7d-4622-aad5-88cfa82ac0e8",
+                           "id": "24",
+                           "name": "Introduction | Canvas UI",
+                           "type": "url",
+                           "url": "https://canvasui.dev/docs"
+                        },
+                        {
+                           "date_added": "13434399163137043",
+                           "date_last_used": "0",
+                           "guid": "8341f08f-e0c0-41a9-bff1-2e85d52f6bd2",
+                           "id": "25",
+                           "name": "Libraries.dev: High-crafted UI libraries for AI agents",
+                           "type": "url",
+                           "url": "https://libraries.dev/#components"
+                        },
+                        {
+                           "date_added": "13434458253266245",
+                           "date_last_used": "0",
+                           "guid": "301437a7-93fd-448e-bd30-0a863c9608c7",
+                           "id": "26",
+                           "name": "Thinking orbs — Animated thinking orb component",
+                           "type": "url",
+                           "url": "https://rareformlabs.github.io/thinking-orbs/"
+                        },
+                        {
+                           "date_added": "13434582977514391",
+                           "date_last_used": "0",
+                           "guid": "ebe6aad0-36e9-4b5a-a88f-c900b6201c28",
+                           "id": "27",
+                           "name": "BoardUI - React Design System for Dashboards",
+                           "type": "url",
+                           "url": "https://www.boardui.com/"
+                        },
+                        {
+                           "date_added": "13435779823896746",
+                           "date_last_used": "0",
+                           "guid": "1a04d6af-bf64-4e5e-848d-099070cec16a",
+                           "id": "28",
+                           "name": "Dots — shapes in motion.",
+                           "type": "url",
+                           "url": "https://dotsui.dev/"
+                        },
+                        {
+                           "date_added": "13436978023625559",
+                           "date_last_used": "0",
+                           "guid": "207d5af0-30a2-4aa5-add3-6a174b6aaef3",
+                           "id": "29",
+                           "name": "F*cking Good Libraries",
+                           "type": "url",
+                           "url": "https://fglibs.com/"
+                        },
+                        {
+                           "date_added": "13441527483758671",
+                           "date_last_used": "0",
+                           "guid": "d1b2d53a-5a2b-4743-8db9-4a4f22ddfc10",
+                           "id": "30",
+                           "name": "Evangelion UI: React components for alarms, telemetry and control rooms",
+                           "type": "url",
+                           "url": "https://www.ff.bio/ui/evangelion"
+                        },
+                        {
+                           "date_added": "13441869627216838",
+                           "date_last_used": "0",
+                           "guid": "68800207-9240-43a6-906b-1c6953c505b8",
+                           "id": "31",
+                           "name": "flohoeller/affectui: UI for AI agents. React components for what agents do – agent trees, tool calls, traces, handoffs and approvals – and for the rest of your app. One file each, install with shadcn or via MCP. Free and open source.",
+                           "type": "url",
+                           "url": "https://github.com/flohoeller/affectui"
+                        }
+                     ],
+                     "date_added": "13431641521556586",
+                     "date_last_used": "0",
+                     "date_modified": "13431641521556586",
+                     "guid": "a9f2baa7-4111-44b5-9d55-8935d01140cf",
+                     "id": "32",
+                     "name": "Component libraries",
+                     "type": "folder"
+                  }
+               ],
+               "date_added": "13423607771556988",
+               "date_last_used": "0",
+               "date_modified": "13423607771556988",
+               "guid": "7a070e17-baaa-46f0-9987-e83635df141f",
+               "id": "33",
+               "name": "UI kits",
+               "type": "folder"
+            },
+            {
+               "children": [
+                  {
+                     "children": [
+                        {
+                           "date_added": "13434287772489090",
+                           "date_last_used": "0",
+                           "guid": "0eaecbbb-44f5-45b6-9603-6a464a025668",
+                           "id": "34",
+                           "name": "MotionSites AI MCP — Design Superpowers for AI Agents",
+                           "type": "url",
+                           "url": "https://motionsites.ai/mcp"
+                        },
+                        {
+                           "date_added": "13434287865577075",
+                           "date_last_used": "0",
+                           "guid": "ebdff728-b088-4f38-accc-9a1016335bae",
+                           "id": "35",
+                           "name": "GitHub - emilkowalski/skills: Skills for Designers and Engineers. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/emilkowalski/skills"
+                        },
+                        {
+                           "date_added": "13434288406163141",
+                           "date_last_used": "0",
+                           "guid": "18d60856-22db-4062-9a2e-b42c0752a355",
+                           "id": "36",
+                           "name": "GitHub - Devesh-Shirsath/spotkit: Spotkit — a Claude Code skill that turns a feature description into minimal, abstract SVG product illustrations that all belong to one design system. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/Devesh-Shirsath/spotkit/tree/main"
+                        },
+                        {
+                           "date_added": "13434289052782782",
+                           "date_last_used": "0",
+                           "guid": "758fcc24-3ff7-4078-83fa-6cd9684ec54f",
+                           "id": "37",
+                           "name": "21st MCP — UI Components for AI Coding Agents | 21st",
+                           "type": "url",
+                           "url": "https://21st.dev/mcp"
+                        },
+                        {
+                           "date_added": "13434378336324054",
+                           "date_last_used": "0",
+                           "guid": "eb89c62d-3951-4354-a32e-0d6ed2bde36e",
+                           "id": "38",
+                           "name": "Taste Skill | The Anti-Slop Frontend Framework for AI Agents",
+                           "type": "url",
+                           "url": "https://www.tasteskill.dev/"
+                        },
+                        {
+                           "date_added": "13434378340924928",
+                           "date_last_used": "0",
+                           "guid": "66a078eb-4735-486a-afca-e8e6508344d2",
+                           "id": "39",
+                           "name": "21st-dev/magic-mcp: It's like v0, but in your Cursor / Claude Code / Windsurf: search 10,000+ React/Tailwind components, generate new UI with AI, and publish your own — right from your editor. Magic MCP is now the 21st MCP; this package keeps old configs working. Setup: 21st.dev/mcp",
+                           "type": "url",
+                           "url": "https://github.com/21st-dev/magic-mcp"
+                        },
+                        {
+                           "date_added": "13434731556202650",
+                           "date_last_used": "0",
+                           "guid": "7b6a4ff4-3057-4bdd-9376-8ed89d972e74",
+                           "id": "40",
+                           "name": "GitHub - carolinaaafy/travel-memory-sticker-card: A Codex skill for turning travel photos into collectible memory sticker cards. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/carolinaaafy/travel-memory-sticker-card"
+                        },
+                        {
+                           "date_added": "13434895125602382",
+                           "date_last_used": "0",
+                           "guid": "266de4c0-1b33-4550-816f-eb31e53b2009",
+                           "id": "41",
+                           "name": "GitHub - HaichaoLihc/create-photo-flipbook-ui: Codex skill for building responsive 3D photo flipbook websites from user-supplied images · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/HaichaoLihc/create-photo-flipbook-ui"
+                        },
+                        {
+                           "date_added": "13435097001211858",
+                           "date_last_used": "0",
+                           "guid": "1de97ff3-2bd7-4150-b928-7d0cf389f280",
+                           "id": "42",
+                           "name": "GitHub - kaankiziltug/logo-design-skill: A comprehensive logo-design skill for Claude, Gemini CLI, Codex and other AI agents: principles, process, SVG craft, testing tools and a 1,400+ logo reference library. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/kaankiziltug/logo-design-skill"
+                        },
+                        {
+                           "date_added": "13435428966845144",
+                           "date_last_used": "0",
+                           "guid": "e102bd7b-bbd6-4628-b1a4-8417c4e3ff0f",
+                           "id": "43",
+                           "name": "Leonxlnx/taste-skill: Taste-Skill - gives your AI good taste. stops the AI from generating boring, generic slop",
+                           "type": "url",
+                           "url": "https://github.com/Leonxlnx/taste-skill"
+                        },
+                        {
+                           "date_added": "13436882542227045",
+                           "date_last_used": "0",
+                           "guid": "1b74fd2c-7587-43cb-9689-8639e7fc246e",
+                           "id": "44",
+                           "name": "GitHub - juliobsz/skills: An agent skill that builds award-caliber websites from one line · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/juliobsz/skills#readme"
+                        },
+                        {
+                           "date_added": "13437848624695648",
+                           "date_last_used": "0",
+                           "guid": "c2403ce7-3400-49e3-96cd-80ff8eadfd84",
+                           "id": "45",
+                           "name": "GitHub - Nutlope/hallmark: Anti-AI-slop design skill for Claude Code, Cursor, and Codex. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/nutlope/hallmark"
+                        },
+                        {
+                           "date_added": "13437986572606159",
+                           "date_last_used": "0",
+                           "guid": "05841d89-bd6e-419c-a4f8-cbea1f671edd",
+                           "id": "46",
+                           "name": "GitHub - elvarofficial/teardown: A Claude Code skill that turns any machine into a 3D simulator you can take apart · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/elvarofficial/teardown?v=2"
+                        },
+                        {
+                           "date_added": "13438359586706346",
+                           "date_last_used": "0",
+                           "guid": "472694a1-8420-433f-933f-2051ead5e586",
+                           "id": "47",
+                           "name": "nextlevelbuilder/ui-ux-pro-max-skill: An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.",
+                           "type": "url",
+                           "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+                        },
+                        {
+                           "date_added": "13440378044986459",
+                           "date_last_used": "0",
+                           "guid": "e6c28384-c5f5-430f-8b59-36a2e5b02483",
+                           "id": "48",
+                           "name": "GitHub - mankidev/antialgorithm: Agent skill that steers the model away from its first, most average pick in creative work: names, ideas, logo, posters, UI. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/mankidev/antialgorithm"
+                        },
+                        {
+                           "date_added": "13440662688478226",
+                           "date_last_used": "0",
+                           "guid": "df366680-74dd-4207-910d-dfa99eaa111e",
+                           "id": "49",
+                           "name": "GitHub - INSANE0777/Awwwards-mcp: Free, open-source MCP server that gives AI coding agents (Claude Code, Codex, Cursor, OpenCode, ZCode…) design inspiration from award-winning websites — search with real screenshots, pull design DNA, capture and record live sites. A Mobbin alternative. No API key. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/INSANE0777/Awwwards-mcp"
+                        }
+                     ],
+                     "date_added": "13434287772489090",
+                     "date_last_used": "0",
+                     "date_modified": "13434287772489090",
+                     "guid": "ee8b7bd7-9697-4c22-93d5-0e5ed445e549",
+                     "id": "50",
+                     "name": "Design skills",
+                     "type": "folder"
+                  },
+                  {
+                     "children": [
+                        {
+                           "date_added": "13434288486285208",
+                           "date_last_used": "0",
+                           "guid": "c5bf903b-ae34-4c64-babe-725d509b3165",
+                           "id": "51",
+                           "name": "GitHub - latent-spaces/brag: You built it. Now brag. Turn the project you just created into a short, shareable launch video with one command. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/latent-spaces/brag"
+                        },
+                        {
+                           "date_added": "13434445328679296",
+                           "date_last_used": "0",
+                           "guid": "b8b064ed-0ff9-4fe5-8d59-be3274c9f39b",
+                           "id": "52",
+                           "name": "GitHub/claude-watch: Give Claude the ability to watch any video — scene-change frames + transcript + a structured report, with a 0-10s hook microscope and optional Obsidian auto-save. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/taoufik123-collab/claude-watch"
+                        },
+                        {
+                           "date_added": "13434715549900182",
+                           "date_last_used": "0",
+                           "guid": "bbaf095a-2b48-4a84-a4b7-b96fd39050df",
+                           "id": "53",
+                           "name": "GitHub - samyost1/3dicon: One prompt in, a looping animated 3D icon out — with real transparency. A Claude Code skill. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/samyost1/3dicon"
+                        },
+                        {
+                           "date_added": "13434730754542803",
+                           "date_last_used": "0",
+                           "guid": "85e50cb7-9aaf-4627-a13d-43473b79548c",
+                           "id": "54",
+                           "name": "GitHub - feitangyuan/motion-web: Build motion-first, high-touch creative websites on vanilla Three.js / Canvas 2D / WebGL / CSS. A Claude Agent Skill with real physics and automated verification. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/feitangyuan/motion-web"
+                        },
+                        {
+                           "date_added": "13435140615902258",
+                           "date_last_used": "0",
+                           "guid": "94bce3b7-5b4f-43ed-829e-e472a5b20dc8",
+                           "id": "55",
+                           "name": "howseen-ai/claude-motion-design: A Claude Code skill to make motion design videos in pure code: HTML + Playwright + ffmpeg. No After Effects, no Remotion license.",
+                           "type": "url",
+                           "url": "https://github.com/howseen-ai/claude-motion-design"
+                        },
+                        {
+                           "date_added": "13435397469139544",
+                           "date_last_used": "0",
+                           "guid": "49518ab7-2ea1-4844-a3b9-4a8f7e20f095",
+                           "id": "56",
+                           "name": "GitHub - zhuyansen/awesome-claude-video-skills: Open-source skills and toolkits that let Claude Code, Codex and other coding agents make video. 180 repos by type, each security-graded. English / 中文. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/zhuyansen/awesome-claude-video-skills#type-promo"
+                        },
+                        {
+                           "date_added": "13435397504688316",
+                           "date_last_used": "0",
+                           "guid": "aee6aef7-485d-4781-9bc4-fa248c7ace92",
+                           "id": "57",
+                           "name": "GitHub - feitangyuan/onetake: Motion films that never cut to the next slide: every beat grows out of the one before, one continuous camera, continuity measured by an oracle. A Claude Agent Skill for product launch films and feature demos. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/feitangyuan/onetake"
+                        },
+                        {
+                           "date_added": "13436014716792144",
+                           "date_last_used": "0",
+                           "guid": "3b9f9b0e-b3d9-41d6-893c-1b538ca65dc0",
+                           "id": "58",
+                           "name": "GitHub - Sunwood-ai-labs/hyperframes-motion-reel-skill: 🎬 Claude Code skill for showreel-grade, beat-synced motion graphics with HyperFrames (HTML + GSAP + SVG + Canvas, Apache-2.0) — 120 BPM / 60 FPS to MP4 · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/Sunwood-ai-labs/hyperframes-motion-reel-skill"
+                        },
+                        {
+                           "date_added": "13436252725303186",
+                           "date_last_used": "0",
+                           "guid": "55bfa865-b3cb-4e62-ada4-325ac3bab5db",
+                           "id": "59",
+                           "name": "GitHub - mrsarac/ff-tracking: A virtual camera films an AI agent's screen while a tracker locks onto every glyph. Two fframes passes, one SkSL shader, all sound synthesized. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/mrsarac/ff-tracking"
+                        },
+                        {
+                           "date_added": "13441839136160591",
+                           "date_last_used": "0",
+                           "guid": "656d0e25-43aa-4538-bee2-6bc590e4247b",
+                           "id": "60",
+                           "name": "GitHub - scrolltide/ai-studio-skill: Free Claude skill for websites that move when you scroll: scroll films, layered parallax, self-drawing paths. Built from the real source of Scrolltide builds and checked at scroll checkpoints on desktop and phone. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/scrolltide/ai-studio-skill"
+                        },
+                        {
+                           "date_added": "13441869637428337",
+                           "date_last_used": "0",
+                           "guid": "39553567-4553-4779-9aea-50d20c1697f0",
+                           "id": "61",
+                           "name": "remotion-dev/skills: Agent Skills",
+                           "type": "url",
+                           "url": "https://github.com/remotion-dev/skills"
+                        }
+                     ],
+                     "date_added": "13434288486285208",
+                     "date_last_used": "0",
+                     "date_modified": "13434288486285208",
+                     "guid": "143887a2-d0d1-4ab7-85fc-e1fbda8e539c",
+                     "id": "62",
+                     "name": "Video & motion skills",
+                     "type": "folder"
+                  },
+                  {
+                     "children": [
+                        {
+                           "date_added": "13434288557408595",
+                           "date_last_used": "0",
+                           "guid": "0fbb4f12-e42f-44bf-8082-afe4f1a36d0b",
+                           "id": "63",
+                           "name": "GitHub - sergebulaev/linkedin-skills: Claude skills for LinkedIn. 11 Claude Code and Codex skills that write human-sounding LinkedIn posts, craft comments that get noticed, analyze your feed, and build a publishing cadence, all from your terminal. Content engineering by Creative Content Crafts. MIT. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/sergebulaev/linkedin-skills"
+                        },
+                        {
+                           "date_added": "13434378420904284",
+                           "date_last_used": "0",
+                           "guid": "a1416b95-4289-429f-8a0c-3b6644326ed5",
+                           "id": "64",
+                           "name": "vercel-labs/agent-skills: Vercel's official collection of agent skills",
+                           "type": "url",
+                           "url": "https://github.com/vercel-labs/agent-skills"
+                        },
+                        {
+                           "date_added": "13434582677992967",
+                           "date_last_used": "0",
+                           "guid": "35be3581-7ef1-4cdf-b689-99218029865b",
+                           "id": "65",
+                           "name": "GitHub - vshulcz/deja-vu: One memory shared by Claude Code, Codex, Cursor, Copilot CLI, OpenClaw and 29 more coding agents, built from the session history already on disk. A fix found in one agent comes back in any of them, including months of sessions from before you installed it. No LLM, no embeddings, one local Go binary. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/vshulcz/deja-vu"
+                        },
+                        {
+                           "date_added": "13434731440277961",
+                           "date_last_used": "0",
+                           "guid": "95abe91a-3ab0-4520-80fd-e950dad0d7ff",
+                           "id": "66",
+                           "name": "GitHub - mksglu/context-mode: Context window optimization for AI coding agents. Sandboxes tool output (98% reduction), persists session memory, and enforces routing across 17 platforms via MCP + hooks. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/mksglu/context-mode"
+                        },
+                        {
+                           "date_added": "13435596962334194",
+                           "date_last_used": "0",
+                           "guid": "fe33aa35-d0e5-42db-8afa-f87567d50e83",
+                           "id": "67",
+                           "name": "GitHub - Jakeschincariol/linkedin-agent-skill: Eleven free Claude skills that run a LinkedIn account: posts off 21 hook formulas, comments, replies, profile score, weekly plan, and a humanizer that strips the AI fingerprint and scores the draft before it goes out. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/Jakeschincariol/linkedin-agent-skill"
+                        },
+                        {
+                           "date_added": "13436218952606841",
+                           "date_last_used": "0",
+                           "guid": "d0690e98-ea0f-44f3-875b-7233fd3aec78",
+                           "id": "68",
+                           "name": "DietrichGebert/ponytail: Makes your AI agent think like the laziest senior dev in the room. The best code is the code you never wrote.",
+                           "type": "url",
+                           "url": "https://github.com/DietrichGebert/ponytail"
+                        }
+                     ],
+                     "date_added": "13434288557408595",
+                     "date_last_used": "0",
+                     "date_modified": "13434288557408595",
+                     "guid": "3195a878-3849-4d5c-8a0b-9229263a0817",
+                     "id": "69",
+                     "name": "Other skills & MCP",
+                     "type": "folder"
+                  }
+               ],
+               "date_added": "13434287772489090",
+               "date_last_used": "0",
+               "date_modified": "13434287772489090",
+               "guid": "246c4ba3-1bd9-4f0f-9c63-d70c4ec30a93",
+               "id": "70",
+               "name": "Agent skills & MCP",
+               "type": "folder"
+            },
+            {
+               "children": [
+                  {
+                     "children": [
+                        {
+                           "date_added": "13434287684793458",
+                           "date_last_used": "0",
+                           "guid": "7e787e64-bc38-4857-9829-249a12df14e8",
+                           "id": "71",
+                           "name": "Remotion | Make videos programmatically",
+                           "type": "url",
+                           "url": "https://www.remotion.dev/"
+                        },
+                        {
+                           "date_added": "13434287689180608",
+                           "date_last_used": "0",
+                           "guid": "33d05700-2967-47a5-800f-869a57900d2b",
+                           "id": "72",
+                           "name": "GitHub - heygen-com/hyperframes: Write HTML. Render video. Built for agents. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/heygen-com/hyperframes"
+                        },
+                        {
+                           "date_added": "13434288543007800",
+                           "date_last_used": "0",
+                           "guid": "867bc058-01e6-4b24-b75f-38b44d975818",
+                           "id": "73",
+                           "name": "brag — you built it. now brag.",
+                           "type": "url",
+                           "url": "https://latent-spaces.github.io/brag/"
+                        },
+                        {
+                           "date_added": "13434399024384720",
+                           "date_last_used": "0",
+                           "guid": "465fba1a-e397-4db1-b0a0-8df0facaf8f1",
+                           "id": "74",
+                           "name": "Raylight: Build beautiful product videos in minutes",
+                           "type": "url",
+                           "url": "https://www.raylight.app/"
+                        },
+                        {
+                           "date_added": "13434731733733415",
+                           "date_last_used": "0",
+                           "guid": "c08d2d76-a5bd-4f68-bee7-872038f6864d",
+                           "id": "75",
+                           "name": "GitHub - webadderallorg/Recordly: Create polished demo videos without editing skills. Mac/Windows/Linux · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/webadderallorg/recordly"
+                        },
+                        {
+                           "date_added": "13434989940301064",
+                           "date_last_used": "0",
+                           "guid": "19809182-b4e0-401a-90c4-b43649733600",
+                           "id": "76",
+                           "name": "GitHub - CutWire-Studios/Drift: Drift is a free, open-source, beginner-friendly desktop video editor built with Qt 6 and FFmpeg. · GitHub",
+                           "type": "url",
+                           "url": "https://github.com/CutWire-Studios/Drift"
+                        },
+                        {
+                           "date_added": "13435364276148794",
+                           "date_last_used": "0",
+                           "guid": "a1ef7737-a2e6-4c9d-a459-e8f1c340e6e3",
+                           "id": "77",
+                           "name": "Motion Graphics with Claude Code",
+                           "type": "url",
+                           "url": "https://damianodesu.gumroad.com/l/motion-graphics"
+                        },
+                        {
+                           "date_added": "13438326300119200",
+                           "date_last_used": "0",
+                           "guid": "af586c76-507d-4891-9cac-1099c24aa42e",
+                           "id": "78",
+                           "name": "Free 3D mockup video editor | freemockup.video",
+                           "type": "url",
+                           "url": "https://www.freemockup.video/app/"
+                        }
+                     ],
+                     "date_added": "13434287684793458",
+                     "date_last_used": "0",
+                     "date_modified": "13434287684793458",
+                     "guid": "3e79b15d-981e-43de-aa14-b8eac781e4a5",
+                     "id": "79",
+                     "name": "Video tools",
+                     "type": "folder"
+                  },
+                  {
+                     "children": [
+                        {
+                           "date_added": "13435150068706409",
+                           "date_last_used": "0",
+                           "guid": "d649f59a-4ff8-4a6c-8eb5-173093fc986e",
+                           "id": "80",
+                           "name": "Opus 5.5 videos: viral prompts and live remakes | Skillry",
+                           "type": "url",
+                           "url": "https://skillry.dev/ai-videos/opus-5-5"
+                        },
+                        {
+                           "date_added": "13435751972715544",
+                           "date_last_used": "0",
+                           "guid": "1bdebf35-808e-4031-a383-d8d6e64670ad",
+                           "id": "81",
+                           "name": "animos — Motion templates for design showcases",
+                           "type": "url",
+                           "url": "https://animos.app/"
+                        },
+                        {
+                           "date_added": "13436084224073561",
+                           "date_last_used": "0",
+                           "guid": "80fb6727-92aa-4e74-8500-31ee5f83d3b6",
+                           "id": "82",
+                           "name": "MotionPromptGallery: AI motion graphics and the prompts behind them",
+                           "type": "url",
+                           "url": "https://motionpromptgallery.com/"
+                        },
+                        {
+                           "date_added": "13439856989385029",
+                           "date_last_used": "0",
+                           "guid": "de3ec078-969a-4460-a67b-e8c866f481ab",
+                           "id": "83",
+                           "name": "Animated Background Editor | Backgrounds Supply",
+                           "type": "url",
+                           "url": "https://backgrounds.supply/tools/animated-background/editor"
+                        },
+                        {
+                           "date_added": "13440017630256158",
+                           "date_last_used": "0",
+                           "guid": "337aa713-6b22-4fd0-b146-3ffe8db225bc",
+                           "id": "84",
+                           "name": "Free Animated Background Maker: Aurora Light Loops (MP4, WebM)",
+                           "type": "url",
+                           "url": "https://backgrounds.supply/tools/animated-background"
+                        }
+                     ],
+                     "date_added": "13435150068706409",
+                     "date_last_used": "0",
+                     "date_modified": "13435150068706409",
+                     "guid": "954e6564-a63e-4958-8c70-57da56942b69",
+                     "id": "85",
+                     "name": "Galleries & backgrounds",
+                     "type": "folder"
+                  }
+               ],
+               "date_added": "13434287684793458",
+               "date_last_used": "0",
+               "date_modified": "13434287684793458",
+               "guid": "e7ebbe73-10c3-4790-a92d-0081a3a89811",
+               "id": "86",
+               "name": "Motion & video",
+               "type": "folder"
+            },
+            {
+               "children": [
+                  {
+                     "date_added": "13434378045091385",
+                     "date_last_used": "0",
+                     "guid": "16d373e4-d4df-4da7-99a8-d96d36f3fec2",
+                     "id": "87",
+                     "name": "darkroomengineering/lenis: Smooth scroll as it should be",
+                     "type": "url",
+                     "url": "https://github.com/darkroomengineering/lenis"
+                  },
+                  {
+                     "date_added": "13434378208006713",
+                     "date_last_used": "0",
+                     "guid": "dcac61ad-8a63-4cb5-9980-07cfad2d0485",
+                     "id": "88",
+                     "name": "Homepage | GSAP",
+                     "type": "url",
+                     "url": "https://gsap.com/"
+                  },
+                  {
+                     "date_added": "13434378286363942",
+                     "date_last_used": "0",
+                     "guid": "66f56142-f631-459c-b210-5f15d56f78a0",
+                     "id": "89",
+                     "name": "DavidHDev/react-bits: An open source collection of animated, interactive & fully customizable React components for building memorable websites.",
+                     "type": "url",
+                     "url": "https://github.com/DavidHDev/react-bits"
+                  },
+                  {
+                     "date_added": "13434378662057624",
+                     "date_last_used": "0",
+                     "guid": "89b17714-e65e-4253-bd5e-0e6dab5fc73c",
+                     "id": "90",
+                     "name": "GSAP",
+                     "type": "url",
+                     "url": "https://github.com/greensock/GSAP"
+                  },
+                  {
+                     "date_added": "13437587793519432",
+                     "date_last_used": "0",
+                     "guid": "a7b52e99-4091-4e89-9b8c-f02af144f013",
+                     "id": "91",
+                     "name": "GitHub - remotion-dev/remotion: 🎥 Make videos programmatically with React · GitHub",
+                     "type": "url",
+                     "url": "https://github.com/remotion-dev/remotion"
+                  },
+                  {
+                     "date_added": "13441869637427776",
+                     "date_last_used": "0",
+                     "guid": "f8829fd7-6510-4bd3-8e3a-6070afa3b24e",
+                     "id": "92",
+                     "name": "motiondivision/motion: A modern animation library for React and JavaScript",
+                     "type": "url",
+                     "url": "https://github.com/motiondivision/motion"
+                  },
+                  {
+                     "date_added": "13441869637428007",
+                     "date_last_used": "0",
+                     "guid": "1a320e6a-ba58-4867-9728-4bc746b43b65",
+                     "id": "93",
+                     "name": "airbnb/lottie-web: Render After Effects animations natively on Web, Android and iOS, and React Native. http://airbnb.io/lottie/",
+                     "type": "url",
+                     "url": "https://github.com/airbnb/lottie-web"
+                  },
+                  {
+                     "date_added": "13441869637428133",
+                     "date_last_used": "0",
+                     "guid": "f213f1de-7394-469e-9654-7721eb0396cd",
+                     "id": "94",
+                     "name": "juliangarnier/anime: JavaScript animation engine",
+                     "type": "url",
+                     "url": "https://github.com/juliangarnier/anime"
+                  },
+                  {
+                     "date_added": "13441869637428225",
+                     "date_last_used": "0",
+                     "guid": "0b6ef955-f7b1-41da-af26-f36cf387b8df",
+                     "id": "95",
+                     "name": "motion-canvas/motion-canvas: Visualize Your Ideas With Code",
+                     "type": "url",
+                     "url": "https://github.com/motion-canvas/motion-canvas"
+                  },
+                  {
+                     "date_added": "13441869637428431",
+                     "date_last_used": "0",
+                     "guid": "c447f072-7f1a-409e-9b1b-aa3230618704",
+                     "id": "96",
+                     "name": "jonobr1/two.js: A renderer agnostic two-dimensional drawing api for the web",
+                     "type": "url",
+                     "url": "https://github.com/jonobr1/two.js"
+                  },
+                  {
+                     "date_added": "13441869637428531",
+                     "date_last_used": "0",
+                     "guid": "56e9741c-b0b7-4881-a0a8-90cbf01b903e",
+                     "id": "97",
+                     "name": "lume/lume: GPU-powered 3D HTML. ✨🧊 <lume-box size=\"1 2 3\">",
+                     "type": "url",
+                     "url": "https://github.com/lume/lume"
+                  },
+                  {
+                     "date_added": "13441869637428636",
+                     "date_last_used": "0",
+                     "guid": "d2b04525-1744-4197-aac4-c2c12444d2c9",
+                     "id": "98",
+                     "name": "ManimCommunity/manim: A community-maintained Python framework for creating mathematical animations.",
+                     "type": "url",
+                     "url": "https://github.com/ManimCommunity/manim"
+                  },
+                  {
+                     "date_added": "13441869637428737",
+                     "date_last_used": "0",
+                     "guid": "fe43c092-e04e-4fd6-b445-bceac790ddd4",
+                     "id": "99",
+                     "name": "franciscop/ola: 🌊 Smooth animation library for interpolating numbers",
+                     "type": "url",
+                     "url": "https://github.com/franciscop/ola"
+                  },
+                  {
+                     "date_added": "13441869637428834",
+                     "date_last_used": "0",
+                     "guid": "795aab9c-8768-40d8-a459-73bf65cd6708",
+                     "id": "100",
+                     "name": "konvajs/konva: Konva.js is an HTML5 Canvas JavaScript framework for interactive graphics, design editors, whiteboards, and diagrams. Scene graph with events, drag and drop, transforms, animations, and export.",
+                     "type": "url",
+                     "url": "https://github.com/konvajs/konva"
+                  },
+                  {
+                     "date_added": "13441869637428951",
+                     "date_last_used": "0",
+                     "guid": "63cb558c-d946-4d01-aa8f-04657f75ac36",
+                     "id": "101",
+                     "name": "CreateJS/TweenJS: A simple but powerful tweening / animation library for Javascript. Part of the CreateJS suite of libraries.",
+                     "type": "url",
+                     "url": "https://github.com/CreateJS/TweenJS"
+                  },
+                  {
+                     "date_added": "13441869637429050",
+                     "date_last_used": "0",
+                     "guid": "304b787b-d9be-4a13-8692-c9dace94a9a1",
+                     "id": "102",
+                     "name": "mattdesl/gifenc: fast GIF encoding",
+                     "type": "url",
+                     "url": "https://github.com/mattdesl/gifenc"
+                  },
+                  {
+                     "date_added": "13441869637429143",
+                     "date_last_used": "0",
+                     "guid": "9b420f96-123a-4839-a54f-8cfd2e2e804c",
+                     "id": "103",
+                     "name": "jeremyckahn/shifty: The fastest TypeScript animation engine on the web",
+                     "type": "url",
+                     "url": "https://github.com/jeremyckahn/shifty"
+                  }
+               ],
+               "date_added": "13434378045091385",
+               "date_last_used": "0",
+               "date_modified": "13434378045091385",
+               "guid": "1815e77c-4c2c-46f8-9003-332d78f082ff",
+               "id": "104",
+               "name": "Animation libraries",
+               "type": "folder"
+            },
+            {
+               "children": [
+                  {
+                     "date_added": "13434829589863517",
+                     "date_last_used": "0",
+                     "guid": "8148eb62-bd61-4e2a-8af1-ff7f2592d238",
+                     "id": "105",
+                     "name": "GitHub - vorssaint/vorssaint-utils: Free and open-source macOS menu bar toolkit. · GitHub",
+                     "type": "url",
+                     "url": "https://github.com/vorssaint/vorssaint-utils"
+                  },
+                  {
+                     "date_added": "13435363905885520",
+                     "date_last_used": "0",
+                     "guid": "bd70182e-11e5-456d-addd-4b2dcfbf69fa",
+                     "id": "106",
+                     "name": "GitHub - TNTcraftHIM/Piik: Free, open-source screen sharing for friends. P2P-first, with browser viewing, a desktop app and optional self-hosting. · GitHub",
+                     "type": "url",
+                     "url": "https://github.com/TNTcraftHIM/Piik"
+                  },
+                  {
+                     "date_added": "13436920245431849",
+                     "date_last_used": "0",
+                     "guid": "e401613a-076a-4077-91fa-dd3530c23385",
+                     "id": "107",
+                     "name": "GitHub - Gathin23/cleanyourtv: Debloat any Android or Google TV over Wi-Fi and get an Apple TV-style home. · GitHub",
+                     "type": "url",
+                     "url": "https://github.com/Gathin23/cleanyourtv#readme"
+                  },
+                  {
+                     "date_added": "13437253012556532",
+                     "date_last_used": "0",
+                     "guid": "4ff741aa-4924-4ff7-8229-1098ba2ca8a4",
+                     "id": "108",
+                     "name": "GitHub - google/artemis: ARTEMIS turns natural-language instructions into reliable Android automation. It automates end-to-end workflows, captures logs, and integrates seamlessly with AI coding assistants such as Antigravity, Codex, and Claude Code. It also achieves 99%+ success rate on AndroidWorld Benchmark. · GitHub",
+                     "type": "url",
+                     "url": "https://github.com/google/artemis"
+                  },
+                  {
+                     "date_added": "13439215163573825",
+                     "date_last_used": "0",
+                     "guid": "1a17214f-fd76-4a0c-9d6c-228df8df58a2",
+                     "id": "109",
+                     "name": "Pricing · Ladybug App",
+                     "type": "url",
+                     "url": "https://theladybug.app/pricing/"
+                  },
+                  {
+                     "date_added": "13441310805910977",
+                     "date_last_used": "0",
+                     "guid": "9484fa78-b38a-4c6d-97b8-01ab2ecae920",
+                     "id": "110",
+                     "name": "GitHub - phone-harness/phone-harness: let your agent control your phone · GitHub",
+                     "type": "url",
+                     "url": "https://github.com/phone-harness/phone-harness"
+                  },
+                  {
+                     "date_added": "13441837769801326",
+                     "date_last_used": "0",
+                     "guid": "d9819421-ff2f-4236-94c1-8b06adbc5205",
+                     "id": "111",
+                     "name": "GitHub - Koimsurai/Arke: A fast, beautiful file explorer for Windows that never makes you wait. Built with Rust and GPUI. · GitHub",
+                     "type": "url",
+                     "url": "https://github.com/Koimsurai/Arke"
+                  }
+               ],
+               "date_added": "13434829589863517",
+               "date_last_used": "0",
+               "date_modified": "13434829589863517",
+               "guid": "3a179f5a-43c0-4043-8bb4-43d185a05019",
+               "id": "112",
+               "name": "Handy apps",
+               "type": "folder"
+            },
+            {
+               "children": [
+                  {
+                     "date_added": "13434716043057677",
+                     "date_last_used": "0",
+                     "guid": "e3b4a966-11e0-406e-b118-4a0c8d44fe5d",
+                     "id": "113",
+                     "name": "Anand Agarawala on X: \"@deedydas This prompt worked super well for me and https://t.co/14qrM1tCEH !! Wow.\" / X",
+                     "type": "url",
+                     "url": "https://x.com/anandx/status/2102892299172921730"
+                  },
+                  {
+                     "date_added": "13434822625942471",
+                     "date_last_used": "0",
+                     "guid": "8ee675b5-45d3-4c7e-b12a-11a020a40da7",
+                     "id": "114",
+                     "name": "Himanshu Hingorani on X: \"I've tested every vibe coding resource I could find this year. These are the 28 I actually kept, grouped by what you're stuck on. Bookmark this one 🔖 🧵👇 1. https://t.co/RlChWqfItA - 200+full build prompts for 3D and scroll-driven sites, each one a complete design brie… / X",
+                     "type": "url",
+                     "url": "https://x.com/himanshubuildss/status/2103374896147378635"
+                  },
+                  {
+                     "date_added": "13435080586996204",
+                     "date_last_used": "0",
+                     "guid": "efaffe0f-d7c9-4a92-8fb8-d6ef1ce26e61",
+                     "id": "115",
+                     "name": "Raphael aubry on X: \"https://t.co/4vLECGa7tx\" / X",
+                     "type": "url",
+                     "url": "https://x.com/RaphaelAubryy/status/2104502744010629269"
+                  },
+                  {
+                     "date_added": "13435953652252105",
+                     "date_last_used": "0",
+                     "guid": "6c997300-cd08-4eb3-a95d-eca1320d91f0",
+                     "id": "116",
+                     "name": "Emil Kowalski",
+                     "type": "url",
+                     "url": "https://emilkowal.ski/skill"
+                  },
+                  {
+                     "date_added": "13440019185066362",
+                     "date_last_used": "0",
+                     "guid": "4ccb07b5-eb12-4769-84a1-39da206327ce",
+                     "id": "117",
+                     "name": "AI Skills for UI by Emil Kowalski",
+                     "type": "url",
+                     "url": "https://aiforui.dev/skills"
+                  }
+               ],
+               "date_added": "13434716043057677",
+               "date_last_used": "0",
+               "date_modified": "13434716043057677",
+               "guid": "f3a58d01-263c-4e72-84ce-00a27a3576f1",
+               "id": "118",
+               "name": "People & threads",
+               "type": "folder"
+            }
+         ],
+         "date_added": "13300000000000000",
+         "date_modified": "13300000018000000",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Bookmarks bar",
+         "type": "folder"
+      },
+      "other": {
+         "children": [
+            {
+               "children": [
+                  {
+                     "date_added": "13390000000000000",
+                     "date_last_used": "0",
+                     "guid": "42f9fd05-b17a-4cb2-9780-f1385a7a1198",
+                     "id": "119",
+                     "name": "A page that was taken down",
+                     "type": "url",
+                     "url": "https://github.com/nischal-masand/Better-bookmark/this-page-was-removed"
+                  },
+                  {
+                     "date_added": "13390000000000000",
+                     "date_last_used": "0",
+                     "guid": "3c69014f-81f2-4689-a105-06b16374cbc7",
+                     "id": "120",
+                     "name": "A site that no longer exists",
+                     "type": "url",
+                     "url": "https://sample-site.invalid/"
+                  }
+               ],
+               "date_added": "13390000000000000",
+               "date_last_used": "0",
+               "date_modified": "13390000000000000",
+               "guid": "101f9d99-512e-4c78-b843-d86022c1cd72",
+               "id": "121",
+               "name": "Old links",
+               "type": "folder"
+            }
+         ],
+         "date_added": "13300000000000000",
+         "date_modified": "13300000020000000",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Other bookmarks",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [],
+         "date_added": "13300000000000000",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile bookmarks",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}
