@@ -1,0 +1,963 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Night Archive Layouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500..600&family=Geist+Mono:wght@400;500&family=Geist:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+/* Layout: one large night stage at the top where the same cards glide between six layouts; a layout guide and a pick form below.
+   Deliberately dark only: this is the Night Archive. Poster titles keep the round-one serif so the look you approved carries over. */
+:root {
+  color-scheme: dark;
+  --void: #070708;          /* page and stage ground */
+  --core: #111113;          /* inner surfaces */
+  --glass: rgba(255, 255, 255, .045);
+  --line: rgba(255, 255, 255, .085);
+  --text: #f1ede4;          /* warm white, as in round one */
+  --mute: #9a9488;
+  --lamp: #efb25c;          /* the one accent: lamplight amber */
+  --paper: #f8f3e7;
+  --ink: #1f1c18;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --f-ui: "Geist", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Geist Mono", ui-monospace, "Cascadia Mono", monospace;
+  --f-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --f-hand: "Caveat", "Segoe Print", cursive;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { background: var(--void); color: var(--text) }
+body { margin: 0; font: 15px/1.55 var(--f-ui); -webkit-font-smoothing: antialiased }
+button, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; transition-delay: 0ms !important } }
+body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+
+.wrap { padding-inline: clamp(16px, 3vw, 44px) }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 40px; padding-block: 28px 22px }
+.tagpill { display: inline-block; border-radius: 999px; padding: 4px 12px; font: 500 10.5px var(--f-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--lamp); background: color-mix(in srgb, var(--lamp) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lamp) 28%, transparent) }
+.head h1 { margin: 12px 0 8px; font: 400 clamp(40px, 5.4vw, 72px)/.98 var(--f-serif); letter-spacing: -.015em; text-wrap: balance }
+.head h1 em { color: var(--lamp) }
+.head p { margin: 0; max-width: 58ch; color: #cfc9bd }
+.head .side { font: 13px/1.6 var(--f-mono); color: var(--mute); max-width: 36ch }
+
+/* ---------- the stage ---------- */
+.na { position: relative; height: clamp(640px, 86vh, 940px); border-radius: 28px; overflow: hidden; isolation: isolate; touch-action: none; user-select: none;
+  background: radial-gradient(ellipse 70% 45% at 50% 108%, #3a1d14 0%, transparent 70%), radial-gradient(ellipse 50% 40% at 50% -10%, #1a1712 0%, transparent 70%), var(--void);
+  box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .05) }
+.na-view { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% 50%; overflow: hidden }
+.na-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d }
+.na-card { position: absolute; left: 0; top: 0; width: var(--cw, 200px); height: var(--ch, 270px); margin: calc(var(--ch, 270px) / -2) 0 0 calc(var(--cw, 200px) / -2); transform-style: preserve-3d; will-change: transform, opacity; cursor: pointer; border: 0; padding: 0; background: none; text-align: left }
+.na-card .shell { position: absolute; inset: 0; padding: 3px; border-radius: 20px; background: rgba(255, 255, 255, .055);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 34px 60px -30px rgba(0, 0, 0, .95); transition: transform .55s var(--ease), box-shadow .55s var(--ease) }
+.na-card .core { display: block; position: relative; width: 100%; height: 100%; border-radius: 17px; overflow: hidden; box-shadow: inset 0 1px 1px rgba(255, 255, 255, .16); font-size: 14px }
+.na:not(.moving) .na-card:hover .shell, .na:not(.moving) .na-card:focus-visible .shell { transform: translateZ(40px) translateY(-6px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 40px 70px -30px rgba(0, 0, 0, 1) }
+.na-card.fav .shell { box-shadow: 0 0 0 1px color-mix(in srgb, var(--lamp) 55%, transparent), 0 34px 60px -30px rgba(0, 0, 0, .95) }
+.art { position: absolute; inset: 0; overflow: hidden; border-radius: inherit }
+.art .glyph { position: absolute; right: 8%; bottom: -6%; font: italic 400 7em/1 var(--f-serif); color: var(--g, #fff) }
+.nsite { position: absolute; top: 13px; left: 14px; right: 14px; font: 500 10px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.nt { position: absolute; left: 0; right: 0; bottom: 0; padding: 44px 15px 15px; font: 400 23px/1.02 var(--f-serif); color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); text-wrap: balance }
+.na-world.morph .na-card { transition: transform 1.05s var(--ease), opacity .7s var(--ease); transition-delay: calc(var(--k, 0) * 9ms) }
+.na-world.morph .lbl { transition: transform 1.05s var(--ease), opacity .6s var(--ease) }
+
+/* Tile style, after the Griflan Labs landing page: flat, square-cornered landscape tiles made of a small picture mosaic. */
+.na-card .tile { display: none }
+.na-world.tiles .na-card .shell { display: none }
+.na-world.tiles .na-card .tile { display: grid; position: absolute; inset: 0; grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr 20px; gap: 3px; padding: 3px 3px 2px; border-radius: 3px; background: #0c0c0d;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 30px 50px -30px #000; transition: transform .55s var(--ease), box-shadow .55s var(--ease) }
+.na-world.tiles .na-card.fav .tile { box-shadow: 0 0 0 1px color-mix(in srgb, var(--lamp) 60%, transparent), 0 30px 50px -30px #000 }
+.na:not(.moving) .na-world.tiles .na-card:hover .tile, .na:not(.moving) .na-world.tiles .na-card:focus-visible .tile { transform: translateZ(40px) translateY(-6px) }
+.tile .t-main { position: relative; grid-row: span 2; overflow: hidden; font-size: 12px }
+.tile .t-a { display: grid; place-items: center; overflow: hidden; background: var(--acc); color: var(--on); font: italic 400 34px/1 var(--f-serif) }
+.tile .t-b { position: relative; overflow: hidden; font-size: 12px }
+.tile .t-b .art { transform: scale(2.4); transform-origin: var(--ox) var(--oy) }
+/* The title runs along the bottom of the tile and scrolls like a ticker when you point at it. */
+.tile .t-cap { grid-column: 1 / -1; overflow: hidden; padding: 3px 4px 0; font: 500 10.5px/14px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: #e9e4d8; white-space: nowrap }
+.tile .mq { display: inline-flex; animation: mq 9s linear infinite; animation-play-state: paused }
+.tile .mq span { padding-right: 2.4em }
+.na-card:hover .tile .mq, .na-card:focus-visible .tile .mq { animation-play-state: running }
+@keyframes mq { to { transform: translateX(-50%) } }
+
+/* A dark fade under the controls, so cards sliding up do not fight with the buttons. No blur. */
+.edges { position: absolute; inset: 0; z-index: 12; pointer-events: none; opacity: 0; transition: opacity .5s var(--ease) }
+.edges:not(.on) { visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s }
+.edges.on { opacity: 1 }
+.edges .band { position: absolute; left: 0; right: 0; height: var(--h, 110px) }
+.edges .band.t { top: 0 } .edges .band.b { bottom: 0; --h: 44px }
+.edges .band::after { content: ""; position: absolute; inset: 0; opacity: calc(.6 + var(--warp, 0) * .4) }
+.edges .band.t::after { background: linear-gradient(to bottom, var(--void) 0%, rgba(7, 7, 8, .78) 55%, transparent 100%) }
+.edges .band.b::after { background: linear-gradient(to top, var(--void) 0%, rgba(7, 7, 8, .6) 30%, transparent 100%) }
+
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; will-change: transform, opacity; transition: opacity .45s var(--ease) }
+.lbl.row h4 { margin: 0; font: 400 30px/1 var(--f-serif) }
+.lbl.row span { font: 11px var(--f-mono); color: var(--mute); letter-spacing: .12em; text-transform: uppercase; margin-left: 12px }
+.lbl.row { display: flex; align-items: baseline }
+.lbl.year { font: 400 260px/1 var(--f-serif); color: rgba(241, 237, 228, .06); letter-spacing: -.02em }
+.lbl.month { font: 500 10.5px var(--f-mono); letter-spacing: .16em; color: var(--mute) }
+.lbl.cluster { pointer-events: auto; cursor: pointer; text-align: center; border: 0; background: none; padding: 6px 14px }
+.lbl.cluster b { display: block; font: 400 46px/1 var(--f-serif); font-weight: 400 }
+.lbl.cluster span { font: 11px var(--f-mono); color: var(--mute); letter-spacing: .14em; text-transform: uppercase }
+.lbl.cluster:hover b { color: var(--lamp) }
+.lbl.caption { text-align: center }
+.lbl.caption h3 { margin: 0 0 6px; font: 400 38px/1.04 var(--f-serif); white-space: normal; width: min(640px, 80vw); text-wrap: balance }
+.lbl.caption p { margin: 0; font: 11.5px var(--f-mono); letter-spacing: .14em; color: var(--mute); text-transform: uppercase }
+.lbl.tyear { font: 400 72px/1 var(--f-serif) }
+.lbl.tyear span { display: block; font: 11px var(--f-mono); color: var(--mute); letter-spacing: .16em }
+
+/* floating control islands */
+.na-ui { position: absolute; left: 16px; right: 16px; top: 16px; z-index: 20; display: flex; flex-direction: column; gap: 10px; pointer-events: none }
+.na-ui > * { pointer-events: auto }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.island { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(18, 18, 20, .62); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .06); max-width: 100% }
+.brandi { padding: 7px 16px; font: 400 21px/1 var(--f-serif) }
+.brandi span { font: 11px var(--f-mono); color: var(--mute); margin-left: 8px; letter-spacing: .1em }
+.island button { border: 0; background: none; color: var(--mute); padding: 7px 14px; border-radius: 999px; font-size: 13.5px; white-space: nowrap; transition: color .3s var(--ease), background-color .3s var(--ease) }
+.island button:hover { color: var(--text) }
+.island button[aria-pressed="true"] { color: var(--text); background: rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14) }
+.layouts { overflow-x: auto; scrollbar-width: none }
+.find { flex: 1 1 260px; max-width: 420px; padding: 4px 6px 4px 16px; gap: 10px; margin-left: auto }
+.find input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14px; padding: 6px 0 }
+.find input::placeholder { color: var(--mute) }
+.find kbd { font: 11px var(--f-mono); color: var(--mute); border-radius: 999px; padding: 4px 9px; background: rgba(255, 255, 255, .06) }
+.chips { overflow-x: auto; scrollbar-width: none }
+.chips button small { font: 10.5px var(--f-mono); opacity: .6; margin-left: 5px }
+.pill { display: inline-flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border: 0; border-radius: 999px; background: var(--text); color: #0c0c0d; font-size: 13.5px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: transform .4s var(--ease) }
+.pill .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, .09); font-size: 14px; transition: transform .5s var(--ease) }
+.pill:hover .ic { transform: translate(2px, -1px) scale(1.06) }
+.pill:active { transform: scale(.98) }
+.pill.ghost { background: rgba(18, 18, 20, .62); color: var(--text); box-shadow: 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .06); backdrop-filter: blur(18px) }
+.pill.ghost .ic { background: rgba(255, 255, 255, .08) }
+.na-foot { position: absolute; left: 22px; right: 22px; bottom: 18px; z-index: 20; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 12px var(--f-mono); color: var(--mute); pointer-events: none; letter-spacing: .04em }
+.na-empty { position: absolute; inset: 0; display: grid; place-items: center; z-index: 5; font: 400 34px var(--f-serif); color: var(--mute); pointer-events: none; text-align: center; padding: 20px }
+
+/* focus: one card, turned over on click */
+.na-focus { position: absolute; inset: 0; z-index: 40; display: grid; grid-template-columns: auto minmax(0, 420px); justify-content: center; align-items: center; gap: 28px 48px; padding: 90px 24px 24px; overflow-y: auto;
+  background: rgba(5, 5, 6, .76); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: fadeIn .4s var(--ease) both }
+@keyframes fadeIn { from { opacity: 0 } }
+.flipper { position: relative; width: min(300px, 70vw); height: min(405px, 60vh); perspective: 1400px; cursor: pointer; animation: riseIn .7s var(--ease) both }
+@keyframes riseIn { from { opacity: 0; transform: translateY(40px) scale(.94) } }
+.flipper .fi { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .85s var(--ease) }
+.flipper.flipped .fi { transform: rotateY(180deg) }
+.flipper .side { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 40px 80px -30px #000 }
+.flipper .side.a { font-size: 20px } .flipper .side.a .nt { font-size: 34px; padding: 70px 22px 22px }
+.flipper .side.b { transform: rotateY(180deg); background: var(--paper); color: var(--ink); padding: 24px; display: flex; flex-direction: column; gap: 10px }
+.flipper .side.b small { font: 11px var(--f-mono); letter-spacing: .12em; color: #6f6553 }
+.flipper .side.b .hand { font: 600 27px/1.05 var(--f-hand); color: #23408f; flex: 1 }
+.d-shell { padding: 6px; border-radius: 28px; background: var(--glass); box-shadow: 0 0 0 1px var(--line); animation: riseIn .7s .08s var(--ease) both }
+.d-core { border-radius: 22px; background: var(--core); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .08); padding: 24px }
+.d-core .site { font: 500 11px var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mute) }
+.d-core h3 { margin: 8px 0 12px; font: 400 36px/1.04 var(--f-serif); text-wrap: balance }
+.d-core dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 18px; font-size: 14px }
+.d-core dt { color: var(--mute) } .d-core dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
+.d-acts { display: flex; flex-wrap: wrap; gap: 8px }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px }
+.tags span { font: 11px var(--f-mono); padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: #d8d2c6 }
+.f-close { position: absolute; top: 20px; right: 20px }
+@media (max-width: 760px) { .na-focus { grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: 70px } .find { margin-left: 0 } .lbl.year { font-size: 160px } }
+
+/* ---------- guide and pick ---------- */
+.sec { padding-block: clamp(64px, 9vw, 120px) 0 }
+.sec h2 { margin: 12px 0 10px; font: 400 clamp(34px, 4vw, 52px)/1 var(--f-serif); text-wrap: balance }
+.sec > p { margin: 0 0 34px; max-width: 60ch; color: #cfc9bd }
+.guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 20px }
+.g-shell { padding: 6px; border-radius: 28px; background: var(--glass); box-shadow: 0 0 0 1px var(--line); min-width: 0 }
+.g-shell.rec { background: color-mix(in srgb, var(--lamp) 9%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--lamp) 35%, transparent) }
+.g-core { height: 100%; border-radius: 22px; background: var(--core); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .07); padding: 22px 22px 20px; display: flex; flex-direction: column; gap: 14px }
+.g-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px }
+.g-top h3 { margin: 0; font: 400 34px/1 var(--f-serif) }
+.g-top em { font: 500 10.5px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; font-style: normal; color: var(--lamp) }
+.g-core p { margin: 0; font-size: 14px; color: #cfc9bd }
+.rates { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; font-size: 13px; align-items: center }
+.rates dt { color: var(--mute) } .rates dd { margin: 0 }
+.dots { display: inline-flex; gap: 5px }
+.dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(241, 237, 228, .28) }
+.dots i.on { background: var(--text); box-shadow: none }
+.onscreen { font: 13px var(--f-mono); color: var(--text) }
+.g-acts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .04); box-shadow: 0 0 0 1px var(--line) }
+.seg button { border: 0; background: none; color: var(--mute); padding: 5px 12px; border-radius: 999px; font-size: 13px }
+.seg button:hover { color: var(--text) }
+.seg button[aria-pressed="true"] { background: var(--text); color: #0c0c0d }
+.seg button[data-v="drop"][aria-pressed="true"] { background: #c8473a; color: #fff }
+.pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 80px }
+.q { border: 0; margin: 0 0 22px; padding: 0; min-width: 0 }
+.q legend { padding: 0; margin-bottom: 10px; font-weight: 500 }
+.opts { display: flex; flex-wrap: wrap; gap: 8px }
+.opts label { position: relative; cursor: pointer }
+.opts input { position: absolute; opacity: 0; pointer-events: none }
+.opts span { display: inline-block; padding: 7px 14px; border-radius: 999px; font-size: 14px; box-shadow: 0 0 0 1px var(--line); background: rgba(255, 255, 255, .03); transition: .3s var(--ease) }
+.opts label:hover span { box-shadow: 0 0 0 1px rgba(255, 255, 255, .25) }
+.opts input:checked + span { background: var(--text); color: #0c0c0d; box-shadow: none }
+.opts input:focus-visible + span { outline: 2px solid var(--lamp); outline-offset: 2px }
+#notes { width: 100%; min-height: 96px; resize: vertical; border: 0; border-radius: 16px; background: rgba(255, 255, 255, .04); box-shadow: 0 0 0 1px var(--line); padding: 12px 14px; font-size: 14px }
+#notes::placeholder { color: var(--mute) }
+.slip { white-space: pre-wrap; font: 13px/1.65 var(--f-mono); color: #d8d2c6; margin: 0 }
+.slip-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px }
+.save-state { font-size: 13px; color: var(--mute) }
+.reveal { animation: up .9s var(--ease) both }
+@keyframes up { from { opacity: 0; transform: translateY(28px); filter: blur(6px) } }
+@media (max-width: 860px) { .pick { grid-template-columns: minmax(0, 1fr) } }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div>
+      <span class="tagpill">Night Archive, round four</span>
+      <h1>More ways to <em>lay out</em> the night</h1>
+      <p>The same cards, six arrangements, now with bigger cards, a warp at the edges of the Wall, a Tile card style, and cards that bounce as they move. Search and the folder chips work in every layout, and switching layouts moves the cards in place.</p>
+    </div>
+    <div class="side">80 sample bookmarks, made up for this page. Press / to search, Enter to open the first match, Esc to close a card.</div>
+  </header>
+
+  <div class="na" id="na" tabindex="0" aria-label="Night Archive">
+    <div class="na-view" id="naView"><div class="na-world" id="naWorld"></div></div>
+    <div class="edges" id="naEdges"><div class="band t" id="naBandT"></div></div>
+    <div class="na-empty" id="naEmpty" hidden>Nothing matches.<br>Try another word or folder.</div>
+    <div class="na-ui">
+      <div class="bar">
+        <div class="island brandi">Night Archive<span id="naCount"></span></div>
+        <div class="island layouts" id="naLayouts" role="group" aria-label="Layout"></div>
+        <label class="island find" for="naFind"><input id="naFind" autocomplete="off" placeholder="Find a bookmark"><kbd>/</kbd></label>
+      </div>
+      <div class="bar">
+        <div class="island chips" id="naChips" role="group" aria-label="Folder"></div>
+        <div class="island" id="naSize" role="group" aria-label="Card size"><button data-s="S">S</button><button data-s="M">M</button><button data-s="L">L</button></div>
+        <div class="island" id="naStyle" role="group" aria-label="Card style"><button data-st="poster" aria-pressed="true">Poster</button><button data-st="tile" aria-pressed="false">Tile</button></div>
+        <button class="pill ghost" id="naPick">Pick a card <span class="ic">↗</span></button>
+      </div>
+    </div>
+    <div class="na-foot"><span id="naHint"></span><span id="naShown"></span></div>
+  </div>
+
+  <section class="sec" id="guideSec">
+    <span class="tagpill">Layout guide</span>
+    <h2>Which layout for every day?</h2>
+    <p>The number of cards on screen is measured live at the current size. Mark each layout Keep, Maybe or Drop to decide what stays in the switcher.</p>
+    <div class="guide" id="guide"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Your pick</h2>
+    <p>Your answers save as you go. When you are done, tell Claude you have picked.</p>
+    <div class="pick">
+      <div class="g-shell"><div class="g-core">
+        <form id="mix">
+          <fieldset class="q"><legend>Layout it opens in</legend><div class="opts" data-name="home"></div></fieldset>
+          <fieldset class="q"><legend>Where the Night Archive lives</legend><div class="opts" data-name="place"></div></fieldset>
+          <fieldset class="q"><legend>Anything else</legend><textarea id="notes" placeholder="For example: Wall, but with folder names like Rows"></textarea></fieldset>
+        </form>
+      </div></div>
+      <div class="g-shell"><div class="g-core">
+        <pre class="slip" id="slip"></pre>
+        <div class="slip-acts"><button class="pill" id="copySlip">Copy for the chat <span class="ic">↗</span></button><span class="save-state" id="saveState"></span></div>
+      </div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict'
+const $ = (s, r = document) => r.querySelector(s)
+const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const TODAY = new Date('2026-10-03')
+// More made-up sample bookmarks, so the denser layouts have enough to show.
+const RAW2 = `Design|Inspiration|Siteinspire|siteinspire.com|Minimal portfolio sites|2025-06-11|3|inspiration||
+Design|Inspiration|Godly|godly.website|Astronomically good web design|2026-04-02|2|inspiration,web||
+Design|Inspiration|Land-book|land-book.com|Landing page gallery|2024-10-15|3|inspiration||
+Design|Type|Type Network|typenetwork.com|Variable fonts, explained|2023-03-28|11|type,variable||
+Design|Type|I Love Typography|ilovetypography.com|A brief history of the italic|2022-11-09|14|type,history||
+Design|Tools|Excalidraw|excalidraw.com|Hand-drawn whiteboard|2025-09-19|1|tools,sketch||
+Design|Tools|Realtime Colors|realtimecolors.com|Try palettes on a real page|2026-07-22|2|color,tools||
+Kitchen|Weeknight|Budget Bytes|budgetbytes.com|One-pot lemon orzo|2026-02-14|6|quick,pasta||
+Kitchen|Weeknight|Minimalist Baker|minimalistbaker.com|Peanut noodle bowls|2025-10-05|5|noodles,vegan||
+Kitchen|Baking|Sally's Baking Addiction|sallysbakingaddiction.com|Overnight cinnamon rolls|2024-12-20|12|bread,dessert|Christmas morning|
+Kitchen|Someday|Just One Cookbook|justonecookbook.com|Homemade ramen eggs|2026-08-03|7|japan,noodles||
+Reading|Essays|Paul Graham|paulgraham.com|How to do great work|2023-07-30|45|essay,work|Re-read every year|fav
+Reading|Essays|Craig Mod|craigmod.com|Walking the Kumano Kodo|2025-03-01|16|walking,japan||
+Reading|Essays|Robin Sloan|robinsloan.com|An app can be a home-cooked meal|2024-02-08|8|essay,software|Exactly this project|fav
+Reading|Long reads|Wired|wired.com|The secret history of the hyperlink|2022-05-17|21|web,history||
+Reading|Long reads|The New Yorker|newyorker.com|What libraries do now|2024-01-26|28|libraries||
+Reading|Newsletters|Platformer|platformer.news|The week in platforms|2026-09-28|9|tech||
+Reading|Newsletters|Dense Discovery|densediscovery.com|Issue 301|2026-05-12|10|design,culture||
+Code|Docs|Tailwind CSS|tailwindcss.com|What's new in v4|2025-01-22|8|css,tools||
+Code|Docs|Node.js|nodejs.org|fs.watch caveats|2025-12-03|5|node|Why we poll as well|
+Code|Docs|Chrome Developers|developer.chrome.com|The chrome.bookmarks API|2026-01-11|7|chrome,extension|Used by the extension|
+Code|Snippets|Every Layout|every-layout.dev|The Stack|2023-11-14|9|css,layout||
+Code|Snippets|Smashing Magazine|smashingmagazine.com|Scroll-driven animations|2026-06-18|17|css,animation||
+Code|Talks|Strange Loop|thestrangeloop.com|Simple Made Easy|2021-09-12|61|talk,classic||
+Travel|Japan 2027|Kyoto Travel|kyoto.travel|Temple stays near Kyoto|2026-09-08|6|japan,stay||
+Travel|Japan 2027|Japan Rail Pass|japanrailpass.net|Is the rail pass still worth it?|2026-07-30|8|japan,trains||
+Travel|Lisbon|Visit Lisboa|visitlisboa.com|Tram 28 route map|2025-04-10|3|lisbon,map||
+Travel|Lisbon|Eater|eater.com|Where to eat in Lisbon|2025-04-12|9|lisbon,food||
+Travel|Gear|REI|rei.com|How to choose a daypack|2023-04-19|8|packing,gear||
+Home|Plants|House Plant Journal|houseplantjournal.com|Repotting without panic|2024-03-22|7|plants||
+Home|DIY|Family Handyman|familyhandyman.com|Fix a squeaky door|2022-01-30|4|repair||
+Home|DIY|Lee Valley|leevalley.com|Brass card-frame drawer pulls|2021-04-02|2|woodwork,archive|For the cabinet|
+Home|Furniture|Hay|hay.com|Pao paper lamp|2025-11-27|2|lighting||
+Home|Furniture|String|string.se|String shelving planner|2024-09-14|4|shelving||dead`
+// Sample library, made up for this page. Not the real bookmark database.
+// drawer | divider | site | domain | title | saved | minutes | tags | note | flag
+const RAW = `Design|Inspiration|Awwwards|awwwards.com|Sites of the Day|2026-08-14|4|inspiration,web|Check the Oct winners for folder-tab nav|fav
+Design|Inspiration|One Page Love|onepagelove.com|Portfolio one-pagers|2026-07-02|3|inspiration||
+Design|Inspiration|Are.na|are.na|Channel: index cards and filing systems|2026-09-21|6|archive,research|The Rolodex refs live here|
+Design|Inspiration|Fonts In Use|fontsinuse.com|Swiss posters, 1950 to 1970|2025-11-03|8|type,posters||
+Design|Type|Google Fonts|fonts.google.com|Instrument Serif specimen|2026-05-19|2|type|Pair with Courier for the catalog|
+Design|Type|Klim Type Foundry|klim.co.nz|Söhne: the design information|2024-03-12|12|type,essay||
+Design|Type|Typewolf|typewolf.com|What font is that? Weekly picks|2023-10-08|5|type||dead
+Design|Tools|Coolors|coolors.co|Palette generator|2025-02-11|1|color,tools||
+Design|Tools|Figma|figma.com|Auto layout cheat sheet|2026-01-30|7|figma,tools||
+Design|Tools|Squoosh|squoosh.app|Compress images in the browser|2022-06-17|1|tools||
+Kitchen|Weeknight|Serious Eats|seriouseats.com|Weeknight ramen, upgraded|2026-09-02|9|noodles,quick|Add the miso butter|
+Kitchen|Weeknight|Smitten Kitchen|smittenkitchen.com|Crispy chickpea skillet|2025-03-15|6|vegetarian||fav
+Kitchen|Weeknight|BBC Good Food|bbcgoodfood.com|30-minute dal|2024-12-01|5|vegetarian,quick||
+Kitchen|Baking|King Arthur Baking|kingarthurbaking.com|Sourdough starter, day by day|2024-02-20|14|bread|Feed at 9am and 9pm|
+Kitchen|Baking|Bon Appétit|bonappetit.com|Brown butter chocolate chip cookies|2023-05-07|7|dessert||gone
+Kitchen|Someday|NYT Cooking|cooking.nytimes.com|Whole roast fish with herbs|2022-08-10|8|fish,weekend||
+Kitchen|Someday|Food52|food52.com|Hand-pulled noodles, explained|2021-11-23|16|noodles,project|Try on a rainy Sunday|
+Reading|Essays|Aeon|aeon.co|Why we keep things|2025-07-18|22|memory,essay|Quote about drawers, page 3|fav
+Reading|Essays|The Marginalian|themarginalian.org|Notes on the index card|2024-09-09|11|archive,essay||
+Reading|Essays|Works in Progress|worksinprogress.co|How libraries organised the world|2026-02-27|18|libraries,history||
+Reading|Long reads|The Atlantic|theatlantic.com|The last Rolodex factory|2023-01-14|25|design,history||dead
+Reading|Long reads|Longreads|longreads.com|A year inside a public library|2025-10-30|31|libraries||
+Reading|Long reads|The Verge|theverge.com|Everything is a feed now|2026-06-05|12|tech,culture||
+Reading|Newsletters|Stratechery|stratechery.com|Aggregation theory, revisited|2024-04-22|15|tech||
+Reading|Newsletters|Kottke|kottke.org|Card catalogs of the world|2021-06-02|3|libraries||gone
+Code|Docs|MDN|developer.mozilla.org|CSS transform-style: preserve-3d|2026-09-12|6|css,3d|Needed for the tunnel|
+Code|Docs|React|react.dev|You might not need an effect|2025-08-08|14|react||fav
+Code|Docs|SQLite|sqlite.org|FTS5 full-text search|2024-11-19|20|database,search||
+Code|Snippets|CSS-Tricks|css-tricks.com|A complete guide to grid|2022-03-03|18|css||
+Code|Snippets|Josh W. Comeau|joshwcomeau.com|An interactive guide to flexbox|2025-05-25|24|css||
+Code|Snippets|GitHub|github.com|Chrome bookmarks file parser|2023-07-11|4|tools||dead
+Code|Talks|YouTube|youtube.com|Inventing on Principle|2020-02-14|54|talk,classic|Watch again every January|fav
+Code|Talks|Vimeo|vimeo.com|The art of the card catalog|2022-10-01|19|talk,libraries||
+Travel|Japan 2027|Japan Guide|japan-guide.com|Kyoto in autumn: when to go|2026-08-29|10|japan,plan|Leaves peak mid-November|
+Travel|Japan 2027|Tabelog|tabelog.com|Kissaten in Kyoto|2026-09-25|4|japan,coffee||
+Travel|Japan 2027|Hyperdia|hyperdia.com|Train times Tokyo to Kanazawa|2019-04-30|2|japan||dead
+Travel|Lisbon|Time Out|timeout.com|48 hours in Lisbon|2025-04-04|9|lisbon||
+Travel|Lisbon|Atlas Obscura|atlasobscura.com|Lisbon's hidden azulejo museum|2024-06-16|6|lisbon,museums||fav
+Travel|Gear|Carryology|carryology.com|The one-bag packing list|2023-09-27|13|packing||
+Travel|Gear|Wirecutter|nytimes.com|The best travel adapter|2024-08-02|7|gear||
+Home|Plants|The Sill|thesill.com|Pothos care, simplified|2025-01-09|5|plants|Water every 10 days|
+Home|Plants|Gardeners' World|gardenersworld.com|Overwintering geraniums|2022-10-21|6|garden||
+Home|DIY|Instructables|instructables.com|Build a card-catalog cabinet|2021-03-18|26|woodwork,archive|The original idea!|fav
+Home|DIY|This Old House|thisoldhouse.com|Patching drywall properly|2023-02-02|8|repair||
+Home|Furniture|Vitsœ|vitsoe.com|606 Universal Shelving System|2024-05-30|6|shelving,design||
+Home|Furniture|Muji|muji.com|Oak drawer units|2026-03-08|2|storage||`
+
+const PAL = ['#e1342f', '#f2b705', '#2350d4', '#1e9e5a', '#9b6bff', '#ff7a1a', '#e94b8a', '#0e7c7b', '#c9e83c', '#1b1b1b', '#7a1e43', '#3fa9f5']
+const DIVIDER = ['#7a1e43', '#ea5b24', '#137a63', '#e1342f', '#2350d4', '#5a2a80', '#c24887', '#f2cf1d', '#1b1b1b']
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+const lum = hex => { const n = parseInt(hex.slice(1), 16); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255) }
+const onColor = hex => lum(hex) > .36 ? '#1f1c18' : '#ffffff'
+const pick = (h, ...avoid) => { for (let i = 0; i < PAL.length; i++) { const c = PAL[(h + i) % PAL.length]; if (!avoid.includes(c)) return c } return PAL[0] }
+
+const BOOKS = [RAW, RAW2].join(String.fromCharCode(10)).trim().split('\n').map((line, id) => {
+  const [drawer, div, site, domain, title, date, mins, tags, note, flag] = line.split('|')
+  const h = hash(domain + title)
+  const acc = PAL[h % PAL.length]
+  return { id, drawer, div, site, domain, title, date: new Date(date), mins: +mins, tags: tags ? tags.split(',') : [], note, flag, h, acc, on: onColor(acc), pat: (h >>> 11) % 7 }
+})
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+const fmt = d => `${String(d.getDate()).padStart(2, '0')} ${MON[d.getMonth()]} ${d.getFullYear()}`
+const ago = d => { const m = Math.round((TODAY - d) / (30.44 * 864e5)); if (m < 1) return 'this month'; if (m < 12) return `${m} month${m > 1 ? 's' : ''} ago`; const y = Math.round(m / 12); return `${y} year${y > 1 ? 's' : ''} ago` }
+const haystack = b => `${b.title} ${b.site} ${b.domain} ${b.tags.join(' ')} ${b.note} ${b.div} ${b.drawer}`.toLowerCase()
+BOOKS.forEach(b => { b.hay = haystack(b) })
+
+function bg(b) {
+  const h = b.h, c1 = b.acc, c2 = pick(h >>> 3, c1), c3 = pick(h >>> 7, c1, c2), p = '#f4eedf'
+  const x = 20 + (h % 60), y = 20 + ((h >>> 5) % 60), ang = (h >>> 2) % 180
+  switch (b.pat) {
+    case 0: return `radial-gradient(circle at ${x}% ${y}%, ${c2} 0 22%, transparent 22.5%), radial-gradient(circle at ${100 - x}% ${100 - y}%, ${c3} 0 34%, transparent 34.5%), ${c1}`
+    case 1: return `repeating-linear-gradient(${ang}deg, ${c1} 0 14px, ${c2} 14px 28px)`
+    case 2: return `radial-gradient(${c2} 24%, transparent 26%) 0 0 / 20px 20px, ${c1}`
+    case 3: return `repeating-radial-gradient(circle at 50% 115%, ${c1} 0 18px, ${c2} 18px 36px)`
+    case 4: return `radial-gradient(circle at 50% 50%, ${c3} 0 24%, transparent 24.5%), linear-gradient(${ang}deg, ${c1} 50%, ${c2} 50%)`
+    case 5: return `radial-gradient(at ${x}% ${y}%, ${c2}, transparent 55%), radial-gradient(at ${100 - x}% ${y / 2}%, ${c3}, transparent 50%), radial-gradient(at 50% 100%, ${p}, transparent 45%), ${c1}`
+    default: return `conic-gradient(from ${ang}deg at ${x}% ${100 - y}%, ${c1}, ${c2}, ${c3}, ${c1})`
+  }
+}
+const art = (b, glyph = true) => `<div class="art" style="background:${bg(b)}">${glyph && [1, 2, 6].includes(b.pat) ? `<span class="glyph" style="--g:${b.on}">${esc([...b.site][0])}</span>` : ''}</div>`
+
+// ---------- engine ----------
+// Every layout is just a different place for the same cards. Switching layouts changes the
+// target of each card, and CSS carries it there, so the cards glide instead of jumping.
+const na = $('#na'), world = $('#naWorld')
+let CW = 200, CH = 270, cardStyle = 'poster'
+const DIMS = { poster: [200, 270], tile: [288, 180] }
+const SIZES = { S: .78, M: 1, L: 1.26 }
+const FOLDERS = [...new Set(BOOKS.map(b => b.drawer))]
+const FULLMON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const longDate = d => `${d.getDate()} ${FULLMON[d.getMonth()]} ${d.getFullYear()}`
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+const groupBy = (list, fn) => { const m = new Map(); for (const x of list) { const k = fn(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x) } return m }
+const byFolder = (a, b) => FOLDERS.indexOf(a.drawer) - FOLDERS.indexOf(b.drawer) || b.date - a.date
+const newest = (a, b) => b.date - a.date
+let layout = 'wall', size = 'M', folder = 'All', visible = []
+const last = []
+
+// Tile face: one big picture, a block in the site's colour and a close-up crop, like a small mosaic.
+const tileFace = b => {
+  const cap = `${esc(b.title)} • ${esc(b.site)} • saved ${fmt(b.date)}`
+  return `<span class="tile" style="--acc:${b.acc};--on:${b.on};--ox:${20 + (b.h % 60)}%;--oy:${20 + ((b.h >>> 5) % 60)}%"><span class="t-main">${art(b)}</span><span class="t-a">${esc([...b.site][0])}</span><span class="t-b">${art(b, false)}</span><span class="t-cap"><span class="mq"><span>${cap}</span><span>${cap}</span></span></span></span>`
+}
+world.innerHTML = BOOKS.map(b => `<button class="na-card ${b.flag === 'fav' ? 'fav' : ''}" data-id="${b.id}" aria-label="${esc(b.title)}, ${esc(b.site)}"><span class="shell"><span class="core">${art(b)}<span class="nsite">${esc(b.site)}</span><span class="nt">${esc(b.title)}</span></span></span>${tileFace(b)}</button>`).join('')
+const cardEls = [...world.querySelectorAll('.na-card')]
+
+function ctx() {
+  const W = na.clientWidth || 1200, H = na.clientHeight || 760
+  const top = ($('.na-ui').offsetHeight || 96) + 30
+  return { W, H, top, cy: (top - 44) / 2, mult: SIZES[size] }
+}
+const labelEls = new Map()
+function setLabels(list) {
+  const keep = new Set()
+  for (const l of list) {
+    keep.add(l.key)
+    let el = labelEls.get(l.key)
+    if (!el) {
+      el = document.createElement(l.click ? 'button' : 'div'); el.className = 'lbl ' + l.cls
+      if (l.click) el.dataset.cluster = l.click
+      world.appendChild(el); labelEls.set(l.key, el)
+    }
+    if (el._html !== l.html) { el.innerHTML = l.html; el._html = l.html }
+    el.style.transform = `translate3d(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px,${l.z || 0}px) ${l.anchor === 'left' ? 'translate(0,-50%)' : 'translate(-50%,-50%)'}`
+    el.style.opacity = String(l.o ?? 1); el.style.pointerEvents = ''
+  }
+  for (const [k, el] of labelEls) if (!keep.has(k)) { el.style.opacity = '0'; el.style.pointerEvents = 'none' }
+}
+
+// Warp: a card stretches as it slides out past the top or bottom edge, more when you scroll fast.
+// Warp, as on the Griflan project pages. Space itself is bent near the edges: below a line
+// near the bottom, every point is pushed further down the closer it is to the edge (and above
+// the resting top row, further up). Running each card's top and bottom edge through that bend
+// stretches it by exactly how deep it sits in the band, and nothing ever overlaps.
+const warpK = speed => 2.4 + speed * 1.8
+function warpY(c, y, k) {
+  const zb = Math.max(150, c.H * .28), zt = Math.max(110, c.H * .16)
+  const L = c.H / 2 - zb, T = -c.H / 2 + c.top + 10
+  if (y > L) { const u = (y - L) / zb; return y + k * zb / 3 * u * u * u }
+  if (y < T) { const u = (T - y) / zt; return y - k * zt / 3 * u * u * u }
+  return y
+}
+function warp(c, y, ch, speed = 0) {
+  const k = warpK(speed), a = warpY(c, y - ch / 2, k), b = warpY(c, y + ch / 2, k), sy = (b - a) / ch
+  if (sy < 1.0005) return [1, 0, 1]
+  const T = -c.H / 2 + c.top + 10, fade = b < T ? clamp(1 - (T - b) / 160, 0, 1) : 1
+  return [sy, (a + b) / 2 - y, fade]
+}
+
+// ---------- Wall: the everyday layout ----------
+const wall = {
+  label: 'Wall', sized: true, warp: true, order: l => [...l].sort(newest),
+  hint: 'Scroll to roll the wall. S, M and L change how many fit.',
+  st: { c: { y: 0 }, t: { y: 0 }, max: 0 },
+  // Size picks the column count: about 8, 6 or 4 across on a wide screen, fewer on a narrow one.
+  geo(c) {
+    const gap = c.W < 720 ? 12 : 20, usable = c.W - 64, target = { S: 150, M: 205, L: 300 }[size] * (cardStyle === 'tile' ? 1.15 : 1)
+    const cols = clamp(Math.round((usable + gap) / (target + gap)), 2, 10), cw = (usable - (cols - 1) * gap) / cols
+    return { s: cw / CW, cw, ch: CH * cw / CW, gap, cols }
+  },
+  place(c) {
+    const g = this.geo(c), rowH = g.ch + g.gap, rows = Math.ceil(visible.length / g.cols)
+    const totalW = g.cols * g.cw + (g.cols - 1) * g.gap, x0 = -totalW / 2 + g.cw / 2
+    this.st.max = Math.max(0, rows * rowH - g.gap - (c.H - c.top - 50))
+    this.st.t.y = Math.min(this.st.t.y, this.st.max); this.st.c.y = Math.min(this.st.c.y, this.st.max)
+    // A flat grid, bent round a gentle drum: the middle rows face you, the edges tip away.
+    const R = c.H * 2.4, top0 = c.top - c.H / 2 + 10 + g.ch / 2
+    const poses = visible.map((b, k) => {
+      const flatY = top0 + Math.floor(k / g.cols) * rowH - this.st.c.y
+      const th = (flatY - c.cy) / R
+      const [sy, dy, fade] = warp(c, c.cy + R * Math.sin(th), g.ch, this.st.speed)
+      return [x0 + (k % g.cols) * (g.cw + g.gap), c.cy + R * Math.sin(th) + dy, -R * (1 - Math.cos(th)), 0, -th * 34, 0, 0, g.s, Math.abs(th) > 1.05 ? 0 : fade, sy]
+    })
+    return { poses, labels: [] }
+  },
+  wheel(e) { const t = this.st.t, v = clamp(t.y + e.deltaY, 0, this.st.max); const used = v !== t.y; t.y = v; return used },
+  drag(dx, dy, s0) { this.st.t.y = clamp(s0.y - dy, 0, this.st.max) },
+  reveal(k, c) { const g = this.geo(c); this.st.t.y = clamp(Math.floor(k / g.cols) * (g.ch + g.gap) - (c.H - c.top) / 3, 0, this.st.max) },
+}
+
+// ---------- Rows: one shelf per folder ----------
+const rows = {
+  label: 'Rows', sized: true, warp: true, order: l => [...l].sort(byFolder),
+  hint: 'Scroll down through folders. Drag a row sideways, or scroll sideways over it.',
+  st: { c: { y: 0 }, t: { y: 0 }, max: 0, ys: [], maxes: {} },
+  geo(c) { const s = .56 * c.mult; return { s, cw: CW * s, ch: CH * s, gap: 14, rowH: CH * s + 84 } },
+  place(c) {
+    const g = this.geo(c), groups = groupBy(visible, b => b.drawer), K = new Map(visible.map((b, k) => [b.id, k]))
+    const left = -c.W / 2 + 32, top0 = c.top - c.H / 2 + 44 + g.ch / 2
+    this.st.max = Math.max(0, groups.size * g.rowH - (c.H - c.top - 40))
+    this.st.t.y = Math.min(this.st.t.y, this.st.max); this.st.c.y = Math.min(this.st.c.y, this.st.max)
+    const poses = [], labels = []; this.st.ys = []
+    let r = 0
+    for (const [f, list] of groups) {
+      const y = top0 + r * g.rowH - this.st.c.y, key = 'o:' + f
+      this.st.maxes[f] = Math.max(0, list.length * (g.cw + g.gap) - g.gap - (c.W - 64))
+      const off = Math.min(this.st.c[key] || 0, this.st.maxes[f])
+      const out = y < -c.H / 2 - g.ch || y > c.H / 2 + g.ch
+      this.st.ys.push([f, y])
+      const [sy, dy, fade] = warp(c, y, g.ch, this.st.speed)
+      list.forEach((b, j) => { poses[K.get(b.id)] = [left + g.cw / 2 + j * (g.cw + g.gap) - off, y + dy, 0, 0, 0, 0, 0, g.s, out ? 0 : fade, sy] })
+      labels.push({ key: 'row:' + f, cls: 'row', anchor: 'left', html: `<h4>${esc(f)}</h4><span>${list.length} cards</span>`, x: left, y: warpY(c, y - g.ch / 2 - 24, warpK(this.st.speed || 0)), o: out ? 0 : 1 })
+      r++
+    }
+    return { poses, labels }
+  },
+  rowAt(py) { let best = null, bd = Infinity; for (const [f, y] of this.st.ys) { const d = Math.abs(y - py); if (d < bd) { bd = d; best = f } } return best },
+  slide(f, v) { const k = 'o:' + f; this.st.c[k] ??= 0; this.st.t[k] = clamp(v, 0, this.st.maxes[f] || 0) },
+  wheel(e, c, px, py) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) { const f = this.rowAt(py); if (f) this.slide(f, (this.st.t['o:' + f] || 0) + (e.deltaX || e.deltaY)); return true }
+    const t = this.st.t, v = clamp(t.y + e.deltaY, 0, this.st.max); const used = v !== t.y; t.y = v; return used
+  },
+  drag(dx, dy, s0, c, py, axis) {
+    if (axis === 'x') { const f = this.rowAt(py); if (f) this.slide(f, (s0['o:' + f] || 0) - dx) }
+    else this.st.t.y = clamp(s0.y - dy, 0, this.st.max)
+  },
+  reveal(k, c) {
+    const b = visible[k], g = this.geo(c), fs = [...groupBy(visible, x => x.drawer).keys()], list = visible.filter(x => x.drawer === b.drawer)
+    this.st.t.y = clamp(fs.indexOf(b.drawer) * g.rowH - (c.H - c.top) / 3, 0, this.st.max)
+    this.slide(b.drawer, list.indexOf(b) * (g.cw + g.gap) - c.W / 3)
+  },
+}
+
+// ---------- Timeline: stacked by the month you saved them ----------
+const timeline = {
+  label: 'Timeline', sized: true, order: l => [...l].sort((a, b) => a.date - b.date),
+  springy: true, spring(b) { return 430 - Math.min(4, this.st.tier.get(b.id) || 0) * 50 }, // higher in a stack, a little looser
+  hint: 'Scroll to travel through time. Newest is on the right.',
+  st: { c: { x: 0 }, t: { x: 0 }, max: 0, init: false, cols: new Map() },
+  geo(c) { const s = .81 * c.mult; return { s, cw: CW * s, ch: CH * s, colW: CW * s + 34 } },
+  place(c) {
+    const g = this.geo(c), months = groupBy(visible, b => b.date.getFullYear() * 12 + b.date.getMonth()), K = new Map(visible.map((b, k) => [b.id, k]))
+    this.st.max = Math.max(0, months.size * g.colW - c.W + 90)
+    if (!this.st.init) { this.st.init = true; this.st.c.x = this.st.t.x = this.st.max }
+    this.st.t.x = Math.min(this.st.t.x, this.st.max); this.st.c.x = Math.min(this.st.c.x, this.st.max)
+    const poses = [], labels = [], x0 = -c.W / 2 + 44 + g.cw / 2, baseY = c.cy - 14
+    let m = 0, lastYear = null
+    this.st.cols = new Map(); this.st.tier = new Map()
+    for (const [key, list] of months) {
+      const x = x0 + m * g.colW - this.st.c.x, yr = Math.floor(key / 12), n = list.length
+      const out = Math.abs(x) > c.W / 2 + g.cw
+      const sp = Math.min(g.ch * .34, (c.H - c.top - 120 - g.ch) / Math.max(1, n - 1)) // busy months squeeze, never overflow
+      list.forEach((b, t) => { this.st.cols.set(b.id, m); this.st.tier.set(b.id, t); poses[K.get(b.id)] = [x, baseY + (t - (n - 1) / 2) * sp, t * 4, ((b.h % 7) - 3) * .9, 0, 0, 0, g.s, out ? 0 : 1] })
+      labels.push({ key: 'mo:' + key, cls: 'month', html: `${MON[key % 12]} ${String(yr).slice(2)}`, x, y: baseY + g.ch / 2 + (n - 1) * sp / 2 + 24, o: out ? 0 : 1 })
+      if (yr !== lastYear) { labels.push({ key: 'yr:' + yr, cls: 'year', html: String(yr), x: x + 90, y: baseY - 30, z: -460 }); lastYear = yr }
+      m++
+    }
+    return { poses, labels }
+  },
+  wheel(e) { const t = this.st.t, v = clamp(t.x + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY), 0, this.st.max); const used = v !== t.x; t.x = v; return used },
+  drag(dx, dy, s0) { this.st.t.x = clamp(s0.x - dx, 0, this.st.max) },
+  reveal(k, c) { const g = this.geo(c), m = this.st.cols.get(visible[k].id) ?? 0; this.st.t.x = clamp(m * g.colW - c.W / 2 + 60, 0, this.st.max) },
+}
+
+// ---------- Map: every folder is an island ----------
+const map = {
+  label: 'Map', sized: false, order: l => [...l].sort(byFolder),
+  hint: 'Drag to look around, scroll to zoom. Click a folder name to fly there.',
+  st: { c: { x: 0, y: 0, z: .5 }, t: { x: 0, y: 0, z: .5 }, eps: { z: .0005, x: .3, y: .3 }, init: false, fitZ: .3, centers: [], pos: new Map() },
+  layoutWorld(c) {
+    const groups = [...groupBy(visible, b => b.drawer)], cols = c.W < 760 ? 2 : 3, step = 92
+    const rmax = Math.max(...groups.map(([, l]) => step * Math.sqrt(l.length)), 100), gap = rmax * 2 + 240
+    const rowsN = Math.ceil(groups.length / cols)
+    this.st.pos = new Map(); this.st.centers = []
+    groups.forEach(([f, list], i) => {
+      const cx = ((i % cols) - (Math.min(cols, groups.length) - 1) / 2) * gap, cy = (Math.floor(i / cols) - (rowsN - 1) / 2) * gap
+      let r0 = 0
+      // Sunflower spiral: an even, organic packing that grows outward from the newest card.
+      list.forEach((b, k) => { const r = step * Math.sqrt(k + .5), a = k * 2.39996; r0 = Math.max(r0, r); this.st.pos.set(b.id, [cx + r * Math.cos(a), cy + r * Math.sin(a) * .88]) })
+      this.st.centers.push({ f, cx, cy, r: r0, n: list.length })
+    })
+  },
+  fit(c) {
+    const cs = this.st.centers; if (!cs.length) return
+    const x0 = Math.min(...cs.map(k => k.cx - k.r)) - 80, x1 = Math.max(...cs.map(k => k.cx + k.r)) + 80
+    const y0 = Math.min(...cs.map(k => k.cy - k.r)) - 80, y1 = Math.max(...cs.map(k => k.cy + k.r)) + 80
+    const z = Math.min((c.W - 60) / (x1 - x0), (c.H - c.top - 130) / (y1 - y0), 1.4) // leave room for the folder names
+    this.st.fitZ = z
+    Object.assign(this.st.c, { x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 35 / z, z }); Object.assign(this.st.t, this.st.c)
+  },
+  place(c) {
+    this.layoutWorld(c)
+    if (!this.st.init) { this.st.init = true; this.fit(c) }
+    const { x: cx, y: cy, z } = this.st.c
+    const poses = visible.map(b => { const p = this.st.pos.get(b.id); return [(p[0] - cx) * z, (p[1] - cy) * z + c.cy, 0, ((b.h % 9) - 4) * 1.6, 0, 0, 0, .5 * z, 1] })
+    const labels = this.st.centers.map(k => ({ key: 'cl:' + k.f, cls: 'cluster', click: k.f, html: `<b>${esc(k.f)}</b><span>${k.n} cards</span>`, x: (k.cx - cx) * z, y: (k.cy - k.r - cy) * z + c.cy - 44 }))
+    return { poses, labels }
+  },
+  wheel(e, c, px, py) {
+    const t = this.st.t, z0 = t.z, z1 = clamp(z0 * Math.exp(-e.deltaY * .0016), this.st.fitZ * .7, 2.2)
+    const wx = t.x + px / z0, wy = t.y + (py - c.cy) / z0 // keep the point under the pointer still while zooming
+    Object.assign(t, { z: z1, x: wx - px / z1, y: wy - (py - c.cy) / z1 }); return true
+  },
+  drag(dx, dy, s0) { this.st.t.x = s0.x - dx / this.st.t.z; this.st.t.y = s0.y - dy / this.st.t.z },
+  fly(f, c) { const k = this.st.centers.find(x => x.f === f); if (k) Object.assign(this.st.t, { x: k.cx, y: k.cy - 40, z: clamp((c.H - c.top - 90) / (k.r * 2 + 300), .4, 1.3) }) },
+  reveal(k) { const p = this.st.pos.get(visible[k].id); if (p) Object.assign(this.st.t, { x: p[0], y: p[1], z: 1.5 }) },
+}
+
+// ---------- Fan and Tunnel, from round one ----------
+const fan = {
+  label: 'Fan', sized: false, order: l => [...l].sort(newest),
+  springy: true, spring(b, k) { return 430 - Math.min(5, Math.abs(k - this.st.c.p)) * 30 },
+  hint: 'Drag or scroll sideways. Click a side card to bring it forward.',
+  st: { c: { p: 3 }, t: { p: 3 }, eps: { p: .002 }, acc: 0 },
+  place(c) {
+    const R = Math.max(900, c.W * 1.35), step = c.W < 720 ? 16 : 11, p = this.st.c.p
+    const poses = visible.map((b, k) => {
+      const d = k - p, ad = Math.abs(d)
+      if (ad > 7.5) return [Math.sign(d) * c.W * .62, c.cy + 260, -300, d * step, 0, 0, 0, .7, 0]
+      const a = d * step * Math.PI / 180
+      return [R * Math.sin(a), c.cy - 45 + R * (1 - Math.cos(a)), -ad * 30, d * step, 0, 0, 0, (1.16 - Math.min(ad, 4) * .07) * 1.5, clamp(1.5 - ad * .2, 0, 1)]
+    })
+    const b = visible[clamp(Math.round(p), 0, visible.length - 1)]
+    return { poses, labels: b ? [{ key: 'cap', cls: 'caption', html: `<h3>${esc(b.title)}</h3><p>${esc(b.site)}, saved ${fmt(b.date)}</p>`, x: 0, y: c.H / 2 - 66 }] : [] }
+  },
+  wheel(e) {
+    this.st.acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+    const s = Math.trunc(this.st.acc / 60); if (!s) return true
+    this.st.acc -= s * 60
+    const v = clamp(Math.round(this.st.t.p) + s, 0, visible.length - 1); const used = v !== this.st.t.p; this.st.t.p = v; return used
+  },
+  drag(dx, dy, s0) { this.st.t.p = clamp(s0.p - dx / 120, 0, visible.length - 1) },
+  dragEnd() { this.st.t.p = Math.round(this.st.t.p) },
+  click(k) { if (k !== Math.round(this.st.c.p)) { this.st.t.p = k; return false } return true },
+  reveal(k) { this.st.t.p = k },
+}
+const tunnel = {
+  label: 'Tunnel', sized: false, order: l => [...l].sort(newest),
+  springy: true, spring(b, k) { return 380 - (k % 5) * 30 },
+  hint: 'Scroll to fly back through time. The deeper you go, the older the bookmark.',
+  st: { c: { z: 0 }, t: { z: 0 }, eps: { z: .5 }, max: 0 },
+  place(c) {
+    const R = Math.min(c.W, c.H * 1.6) * .42, GAP = 190, TURN = 41, cam = this.st.c.z
+    this.st.max = Math.max(0, (visible.length - 1) * GAP)
+    const poses = visible.map((b, k) => {
+      const z = -k * GAP - 360 + cam, a = k * TURN + cam * .03, r = a * Math.PI / 180
+      const o = z > 380 ? 0 : z > 0 ? 1 - z / 380 : Math.max(0, 1 + z / 3800) ** 1.4
+      return [-R * Math.sin(r), c.cy * .5 + R * Math.cos(r), Math.min(z, 380), a, 26, 0, -a, 1.27, o]
+    })
+    const b = visible[clamp(Math.round((cam - 360) / GAP + 1), 0, visible.length - 1)]
+    return { poses, labels: b ? [{ key: 'ty', cls: 'tyear', anchor: 'left', html: `${b.date.getFullYear()}<span>${MON[b.date.getMonth()]}, ${visible.length} cards deep</span>`, x: -c.W / 2 + 32, y: c.cy + 40 }] : [] }
+  },
+  wheel(e) { const t = this.st.t, v = clamp(t.z + e.deltaY * 1.5, 0, this.st.max); const used = v !== t.z; t.z = v; return used },
+  drag(dx, dy, s0) { this.st.t.z = clamp(s0.z - dy * 3, 0, this.st.max) },
+  reveal(k) { this.st.t.z = clamp(k * 190 - 40, 0, this.st.max) },
+}
+const LAYOUTS = { wall, rows, timeline, map, fan, tunnel }
+
+// ---------- render loop ----------
+let morphing = false, lastFrame = 0
+const springs = new Map(), edges = $('#naEdges'), bandT = $('#naBandT')
+function apply(morph) {
+  const c = ctx(), L = LAYOUTS[layout]
+  if (morph && !reduced) { world.classList.add('morph'); morphing = true; clearTimeout(apply.t); apply.t = setTimeout(() => { world.classList.remove('morph'); morphing = false; kick() }, 1400) }
+  const now = performance.now(), dt = clamp((now - (lastFrame || now - 16)) / 1000, 1 / 240, 1 / 30); lastFrame = now
+  bandT.style.setProperty('--h', (c.top + 18) + 'px')
+  const physics = !!L.springy && !morphing && !reduced
+  let busy = false, near = -1, nearD = Infinity
+  const { poses, labels } = L.place(c)
+  const K = new Map(visible.map((b, k) => [b.id, k]))
+  cardEls.forEach((el, id) => {
+    const k = K.get(id)
+    let p = k === undefined ? null : poses[k]
+    if (p) {
+      last[id] = p
+      if (p[8] > .5) { const dd = p[0] * p[0] + (p[1] - c.cy) * (p[1] - c.cy) + p[2] * p[2]; if (dd < nearD) { nearD = dd; near = k } }
+      let sp = springs.get(id)
+      if (!sp || !physics || p[8] < .02) springs.set(id, { p: [p[0], p[1], p[2], p[3]], v: [0, 0, 0, 0] })
+      else {
+        // Secondary motion: every card chases its place on its own slightly different spring,
+        // so a moving stack lags behind and settles with a small bounce. Only position springs;
+        // rotation always matches the layout, so cards never tilt or spin while moving.
+        const kk = L.spring(BOOKS[id], k), damp = 2 * Math.sqrt(kk) * .55
+        for (let i = 0; i < 3; i++) {
+          sp.v[i] += (kk * (p[i] - sp.p[i]) - damp * sp.v[i]) * dt; sp.p[i] += sp.v[i] * dt
+          if (Math.abs(sp.v[i]) > 1.5 || Math.abs(p[i] - sp.p[i]) > .4) busy = true
+        }
+        p = [...p]
+        p[0] = sp.p[0]; p[1] = sp.p[1]; p[2] = Math.min(sp.p[2], 380)
+      }
+    } else { springs.delete(id); const l = last[id] || [0, 0]; p = [l[0], l[1] + 70, -600, 0, 0, 0, 0, .3, 0] } // filtered out: sink away
+    el.style.transform = `translate3d(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px,${p[2].toFixed(1)}px) rotateZ(${p[3].toFixed(2)}deg) rotateX(${p[4].toFixed(2)}deg) rotateY(${p[5].toFixed(2)}deg) rotateZ(${p[6].toFixed(2)}deg) scale(${p[7].toFixed(3)}) scale(1, ${(p[9] ?? 1).toFixed(3)})`
+    el.style.opacity = String(+p[8].toFixed(3))
+    const live = p[8] > .05
+    el.style.pointerEvents = live ? '' : 'none'; el.tabIndex = live ? 0 : -1
+    if (morph) el.style.setProperty('--k', String(Math.min(k ?? 0, 60)))
+  })
+  setLabels(labels)
+  $('#naEmpty').hidden = visible.length > 0
+  // Like the coordinates on the Griflan page: where you are in the archive, by the card nearest the middle.
+  const b = visible[near], shown = b ? `${MON[b.date.getMonth()]} ${b.date.getFullYear()}   ${near + 1} / ${visible.length}${visible.length < BOOKS.length ? ` of ${BOOKS.length}` : ''}` : ''
+  if ($('#naShown').textContent !== shown) $('#naShown').textContent = shown
+  return busy
+}
+function tween(st, f = .16) {
+  let moving = false
+  for (const k in st.t) {
+    const t = st.t[k], cur = st.c[k] ?? t, d = t - cur, eps = st.eps?.[k] ?? .05
+    if (Math.abs(d) <= eps || reduced) st.c[k] = t
+    else { st.c[k] = cur + d * f; moving = true }
+  }
+  return moving
+}
+let raf = 0
+function frame() {
+  raf = 0
+  const L = LAYOUTS[layout], moving = tween(L.st, L.springy ? .3 : .16)
+  let warping = false
+  if (L.warp) {
+    // Scroll speed drives the warp: fast scrolling stretches harder, and it relaxes when you stop.
+    const v = Math.abs(L.st.c.y - (L.st.py ?? L.st.c.y)); L.st.py = L.st.c.y
+    L.st.speed = (L.st.speed || 0) + (clamp(v / 40, 0, 1) - (L.st.speed || 0)) * .25
+    if (L.st.speed < .004) L.st.speed = 0
+    warping = L.st.speed > 0
+    edges.style.setProperty('--warp', L.st.speed.toFixed(3))
+  }
+  const busy = apply(false), live = moving || busy || warping
+  // While cards slide under a still pointer, hover lifts would pop on and off; pause them.
+  na.classList.toggle('moving', live)
+  if (live) raf = requestAnimationFrame(frame)
+}
+const kick = () => { if (!raf) raf = requestAnimationFrame(frame) }
+function endMorph() { if (!morphing) return; clearTimeout(apply.t); world.classList.remove('morph'); morphing = false }
+const query = () => $('#naFind').value.trim().toLowerCase()
+const filtered = () => BOOKS.filter(b => (folder === 'All' || b.drawer === folder) && (!query() || b.hay.includes(query())))
+function refilter() { visible = LAYOUTS[layout].order(filtered()); map.st.init = false; renderChips(); updateFoot(); apply(true) }
+
+// ---------- input ----------
+const stageXY = e => { const r = na.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2] }
+na.addEventListener('wheel', e => {
+  if (e.target.closest('.na-ui, .na-focus')) return
+  const [px, py] = stageXY(e)
+  // At the end of a layout the wheel goes back to scrolling the page, so you are never stuck.
+  if (LAYOUTS[layout].wheel(e, ctx(), px, py)) { e.preventDefault(); endMorph(); kick() }
+}, { passive: false })
+let drag = null
+na.addEventListener('pointerdown', e => {
+  if (e.button > 0 || e.target.closest('.na-ui, .na-focus, .lbl.cluster')) return
+  drag = { x: e.clientX, y: e.clientY, s0: { ...LAYOUTS[layout].st.t }, moved: false, axis: null, py: stageXY(e)[1], id: e.pointerId }
+})
+na.addEventListener('pointermove', e => {
+  if (!drag) return
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+  if (!drag.moved && Math.hypot(dx, dy) > 6) { drag.moved = true; drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; try { na.setPointerCapture(drag.id) } catch {} }
+  if (drag.moved) { endMorph(); LAYOUTS[layout].drag(dx, dy, drag.s0, ctx(), drag.py, drag.axis); kick() }
+})
+na.addEventListener('pointerup', e => {
+  if (!drag) return
+  const d = drag; drag = null
+  if (d.moved) { LAYOUTS[layout].dragEnd?.(); kick(); return }
+  const card = e.target.closest('.na-card'); if (!card) return
+  const b = BOOKS[+card.dataset.id], k = visible.indexOf(b), L = LAYOUTS[layout]
+  if (L.click && !L.click(k)) { kick(); return }
+  openCard(b)
+})
+na.addEventListener('pointercancel', () => { drag = null })
+world.addEventListener('click', e => { const l = e.target.closest('.lbl.cluster'); if (l && layout === 'map') { map.fly(l.dataset.cluster, ctx()); kick() } })
+na.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || $('.na-focus')) return
+  if (e.key === 'Enter' && e.target.classList.contains('na-card')) { openCard(BOOKS[+e.target.dataset.id]); return }
+  const dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+  if (dir) { e.preventDefault(); LAYOUTS[layout].wheel({ deltaX: 0, deltaY: dir * 160, shiftKey: false }, ctx(), 0, 0); kick() }
+})
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') { e.preventDefault(); $('#naFind').focus({ preventScroll: false }) }
+  if (e.key === 'Escape') { if ($('.na-focus')) closeCard(); else if (document.activeElement === $('#naFind')) $('#naFind').blur() }
+})
+let rz = 0
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { apply(false); renderGuide() }, 120) })
+
+// ---------- one card, up close ----------
+function openCard(b) {
+  closeCard()
+  const f = document.createElement('div'); f.className = 'na-focus'
+  f.innerHTML = `<button class="pill ghost f-close" data-close>Close <span class="ic">×</span></button>
+    <div class="flipper" tabindex="0" role="button" aria-label="Turn the card over"><div class="fi">
+      <div class="side a">${art(b)}<span class="nsite">${esc(b.site)}</span><span class="nt">${esc(b.title)}</span></div>
+      <div class="side b"><small>NOTES</small><div class="hand">${esc(b.note || 'No notes yet.')}</div><small>${b.tags.map(t => '#' + esc(t)).join('   ')}</small></div>
+    </div></div>
+    <div class="d-shell"><div class="d-core">
+      <div class="site">${esc(b.site)}</div><h3>${esc(b.title)}</h3>
+      <dl><dt>Folder</dt><dd>${esc(b.drawer)}, ${esc(b.div)}</dd><dt>Saved</dt><dd>${longDate(b.date)}, ${ago(b.date)}</dd><dt>Read</dt><dd>${b.mins} minutes</dd><dt>Link</dt><dd>${esc(b.domain)}${b.flag === 'dead' ? ' (stopped working)' : ''}</dd></dl>
+      <div class="tags">${b.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      <div class="d-acts"><a class="pill" href="https://${esc(b.domain)}" target="_blank" rel="noopener">Open site <span class="ic">↗</span></a><button class="pill ghost" data-turn>Turn over <span class="ic">↻</span></button></div>
+    </div></div>`
+  na.appendChild(f)
+  const fl = $('.flipper', f)
+  f.addEventListener('click', e => {
+    if (e.target === f || e.target.closest('[data-close]')) closeCard()
+    else if (e.target.closest('[data-turn], .flipper')) fl.classList.toggle('flipped')
+  })
+  fl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fl.classList.toggle('flipped') } })
+  fl.focus({ preventScroll: true })
+}
+function closeCard() { $$('.na-focus', na).forEach(x => x.remove()) }
+
+// ---------- controls ----------
+const RATE = {
+  wall: { fun: 3, browse: 4, find: 5, rec: true, text: 'A wall of cards that rolls gently, like a drum, and stretches at the top and bottom as you scroll. Newest first. The best all-rounder.' },
+  rows: { fun: 3, browse: 5, find: 4, text: 'One row per folder, like shelves. Scroll down through folders and drag each row sideways.' },
+  timeline: { fun: 4, browse: 4, find: 3, text: 'Cards stacked by the month you saved them, with the years drifting behind. Good for “that thing from last spring”. Stacks lag and bounce as they move.' },
+  map: { fun: 5, browse: 5, find: 3, text: 'Every folder is an island of cards. Zoom out to see the whole library at once, zoom in to read.' },
+  fan: { fun: 5, browse: 2, find: 2, text: 'The hand of cards from round one, now bigger. The cards swing and settle as you move them.' },
+  tunnel: { fun: 5, browse: 2, find: 1, text: 'The spiral from round one, now bigger. Scroll to fly back through time; the cards trail behind you.' },
+}
+$('#naLayouts').innerHTML = Object.entries(LAYOUTS).map(([k, L]) => `<button data-l="${k}" aria-pressed="${k === layout}">${L.label}</button>`).join('')
+function setLayout(name) {
+  if (!LAYOUTS[name]) return
+  layout = name; closeCard()
+  $$('#naLayouts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === name)))
+  $$('#naSize button').forEach(b => { b.disabled = !LAYOUTS[name].sized; b.style.opacity = LAYOUTS[name].sized ? '' : '.35' })
+  $('#naHint').textContent = LAYOUTS[name].hint
+  edges.classList.toggle('on', !!LAYOUTS[name].warp)
+  visible = LAYOUTS[name].order(filtered()); updateFoot(); apply(true)
+}
+$('#naLayouts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLayout(b.dataset.l) })
+function setStyle(name) {
+  cardStyle = name; [CW, CH] = DIMS[name]
+  world.classList.toggle('tiles', name === 'tile')
+  world.style.setProperty('--cw', CW + 'px'); world.style.setProperty('--ch', CH + 'px')
+  $$('#naStyle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === name)))
+  map.st.init = false; apply(true); renderGuide()
+}
+$('#naStyle').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.st !== cardStyle) setStyle(b.dataset.st) })
+function renderChips() {
+  const qq = query(), count = f => BOOKS.filter(b => (f === 'All' || b.drawer === f) && (!qq || b.hay.includes(qq))).length
+  $('#naChips').innerHTML = ['All', ...FOLDERS].map(f => `<button data-f="${esc(f)}" aria-pressed="${f === folder}">${esc(f)}<small>${count(f)}</small></button>`).join('')
+}
+$('#naChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { folder = b.dataset.f; refilter() } })
+$('#naSize').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return
+  size = b.dataset.s; $$('#naSize button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); apply(true); renderGuide()
+})
+let findT = 0
+$('#naFind').addEventListener('input', () => { clearTimeout(findT); findT = setTimeout(refilter, 120) })
+$('#naFind').addEventListener('keydown', e => { if (e.key === 'Enter' && visible[0]) { e.preventDefault(); clearTimeout(findT); refilter(); openCard(visible[0]) } })
+function updateFoot() {
+  $('#naCount').textContent = String(BOOKS.length)
+  $('#naShown').textContent = visible.length === BOOKS.length ? `${BOOKS.length} cards` : `${visible.length} of ${BOOKS.length} cards`
+}
+$('#naPick').addEventListener('click', () => {
+  const pool = [...BOOKS].sort((a, b) => a.date - b.date).slice(0, Math.ceil(BOOKS.length / 2))
+  const b = pool[Math.floor(Math.random() * pool.length)]
+  if (!visible.includes(b)) { folder = 'All'; $('#naFind').value = ''; refilter() }
+  LAYOUTS[layout].reveal(visible.indexOf(b), ctx()); kick()
+  setTimeout(() => openCard(b), reduced ? 0 : 1000)
+})
+
+// ---------- guide ----------
+const dots = n => `<span class="dots" aria-label="${n} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`
+function onScreen(name) {
+  const L = LAYOUTS[name], c = ctx(), keep = visible
+  visible = L.order(BOOKS)
+  const snap = JSON.stringify([L.st.c, L.st.t]), wasInit = L.st.init
+  const { poses } = L.place(c)
+  // Project each card the way the 1000px perspective does, and only count ones big enough to read.
+  const n = poses.filter(p => { if (!p || p[8] <= .3) return false; const f = 1000 / (1000 - p[2]), x = p[0] * f, y = p[1] * f; return f * p[7] > .3 && Math.abs(x) < c.W / 2 && y > -c.H / 2 + c.top - 40 && y < c.H / 2 }).length
+  const [sc, st] = JSON.parse(snap); Object.assign(L.st.c, sc); Object.assign(L.st.t, st); if ('init' in L.st) L.st.init = wasInit
+  visible = keep
+  return n
+}
+function renderGuide() {
+  $('#guide').innerHTML = Object.entries(LAYOUTS).map(([k, L]) => {
+    const r = RATE[k]
+    return `<article class="g-shell ${r.rec ? 'rec' : ''}"><div class="g-core">
+      <div class="g-top"><h3>${L.label}</h3>${r.rec ? '<em>My pick for every day</em>' : ''}</div>
+      <p>${r.text}</p>
+      <dl class="rates"><dt>Fun</dt><dd>${dots(r.fun)}</dd><dt>Browsing</dt><dd>${dots(r.browse)}</dd><dt>Finding a link</dt><dd>${dots(r.find)}</dd><dt>Cards on screen</dt><dd class="onscreen">${k === 'map' ? `all ${BOOKS.length} at once; zoom in to read` : `about ${onScreen(k)}${L.sized ? ` at size ${size}` : ''}`}</dd></dl>
+      <div class="g-acts"><button class="pill ghost" data-try="${k}">Try it <span class="ic">↑</span></button>
+        <div class="seg" data-verdict="${k}"><button data-v="keep">Keep</button><button data-v="maybe">Maybe</button><button data-v="drop">Drop</button></div></div>
+    </div></article>`
+  }).join('')
+  applyPicks()
+}
+$('#guide').addEventListener('click', e => {
+  const t = e.target.closest('[data-try]'); if (!t) return
+  setLayout(t.dataset.try); na.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+})
+if ('IntersectionObserver' in window && !reduced) {
+  // Only things that start below the fold animate in; anything already on screen stays put.
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('reveal'); io.unobserve(en.target) } }), { threshold: .15 })
+  requestAnimationFrame(() => $$('.sec').forEach(s => { if (s.getBoundingClientRect().top > innerHeight) io.observe(s) }))
+}
+
+// ---------- picks ----------
+const NAMES = { wall: 'Wall', rows: 'Rows', timeline: 'Timeline', map: 'Map', fan: 'Fan', tunnel: 'Tunnel', home: 'As the home screen', browse: 'Behind a Browse button (Card Catalog stays home)' }
+const state = { verdicts: {}, home: '', place: '', notes: '' }
+try { Object.assign(state, JSON.parse(localStorage.getItem('bb-r3-picks') || '{}')) } catch {}
+let touched = false, docRef = null, saving = false, again = false, saveTimer = 0
+const setSave = t => { $('#saveState').textContent = t }
+const OPTS = { home: Object.keys(LAYOUTS), place: ['home', 'browse'] }
+$$('#mix .opts').forEach(box => {
+  const name = box.dataset.name
+  box.innerHTML = OPTS[name].map(v => `<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><span>${NAMES[v]}</span></label>`).join('')
+  box.addEventListener('change', e => { state[name] = e.target.value; changed() })
+})
+$('#notes').addEventListener('input', e => { state.notes = e.target.value; changed() })
+$('#mix').addEventListener('submit', e => e.preventDefault())
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-verdict] button'); if (!btn) return
+  const key = btn.parentElement.dataset.verdict
+  state.verdicts = { ...state.verdicts, [key]: state.verdicts[key] === btn.dataset.v ? '' : btn.dataset.v }
+  applyPicks(); changed()
+})
+function applyPicks() {
+  $$('[data-verdict]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state.verdicts[seg.dataset.verdict] === b.dataset.v))))
+  for (const k of ['home', 'place']) $$(`input[name="${k}"]`).forEach(i => { i.checked = i.value === state[k] })
+  $('#notes').value = state.notes || ''
+  $('#slip').textContent = slipText()
+}
+function slipText() {
+  const v = state.verdicts
+  return ['NIGHT ARCHIVE, ROUND THREE', '',
+    'Opens in:  ' + (NAMES[state.home] || 'not chosen'),
+    'Lives:     ' + (NAMES[state.place] || 'not chosen'), '',
+    ...Object.keys(LAYOUTS).map(k => (NAMES[k] + ' ').padEnd(12, '.') + ' ' + (v[k] || 'no answer').toUpperCase()),
+    ...(state.notes.trim() ? ['', 'Notes:', state.notes.trim()] : [])].join('\n')
+}
+function changed() {
+  touched = true
+  try { localStorage.setItem('bb-r3-picks', JSON.stringify(state)) } catch {}
+  $('#slip').textContent = slipText()
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveRemote, 700)
+}
+async function saveRemote() {
+  if (!docRef) return
+  if (saving) { again = true; return }
+  saving = true; setSave('Saving…')
+  try { await docRef.set({ ...state, updatedAt: new Date().toISOString() }); setSave('Saved. Tell Claude you have picked and it can read this.') }
+  catch (e) { setSave('Kept in this browser. Use Copy to paste it into the chat.'); if (e && e.code === 'invalid_argument') docRef = null }
+  saving = false
+  if (again) { again = false; saveRemote() }
+}
+$('#copySlip').addEventListener('click', () => {
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#slip')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); setSave('Selected. Press Ctrl+C to copy.') }
+  try { navigator.clipboard.writeText(slipText()).then(() => setSave('Copied. Paste it into the chat.'), fallback) } catch { fallback() }
+})
+setSave('Kept in this browser.')
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('db').then(async db => {
+    if (!db) return
+    docRef = db.doc('picks/main')
+    try {
+      const snap = await docRef.get()
+      if (snap.exists && !touched) { Object.assign(state, snap.data()); delete state.updatedAt; applyPicks() }
+      setSave('Your answers save automatically.')
+    } catch { setSave('Kept in this browser. Use Copy to paste it into the chat.') }
+  }).catch(() => {})
+}
+
+// ---------- start ----------
+$$('#naSize button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === size)))
+renderChips()
+setLayout('wall')
+renderGuide()
+})()
+</script>
+
+</body></html>

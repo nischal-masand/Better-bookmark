@@ -1,0 +1,1010 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bookmark Directions II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Caveat:wght@500..600&family=Cutive+Mono&family=EB+Garamond:ital,wght@0,400..600;1,400..500&family=Geist:wght@400..600&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400..500&display=swap">
+<style>
+/* Layout: a quiet neutral shell; each of four home-screen candidates is a live stage with its own material, in a day and a night look.
+   One accent for the whole page: marking red. Red always means "you marked this" (grease pencil, red ink, ribbon, red dot). */
+:root {
+  --bg: #f1f2f0; --fg: #17181a; --mute: #5c5f63; --rule: #d6d8d4; --card: #ffffff; --mark: #d23a2e;
+  --f-ui: "Geist", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  --f-hand: "Caveat", "Segoe Print", cursive;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111214; --fg: #ececea; --mute: #9b9ea3; --rule: #2a2c30; --card: #1a1b1e; --mark: #ef5446; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #111214; --fg: #ececea; --mute: #9b9ea3; --rule: #2a2c30; --card: #1a1b1e; --mark: #ef5446; color-scheme: dark }
+/* The page's own Day / Night switch wins over the system setting. */
+body[data-mode="day"] { --bg: #f1f2f0; --fg: #17181a; --mute: #5c5f63; --rule: #d6d8d4; --card: #ffffff; --mark: #d23a2e; color-scheme: light }
+body[data-mode="night"] { --bg: #111214; --fg: #ececea; --mute: #9b9ea3; --rule: #2a2c30; --card: #1a1b1e; --mark: #ef5446; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { background: var(--bg); color: var(--fg) }
+body { margin: 0; font: 15px/1.5 var(--f-ui); -webkit-font-smoothing: antialiased; transition: background-color .4s, color .4s }
+button, input, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0ms !important } }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap;
+  padding: 10px clamp(16px, 3vw, 40px); background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule) }
+.brand { font-weight: 600; letter-spacing: -.01em; white-space: nowrap }
+.brand span { color: var(--mute); font-weight: 400 }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; max-width: 100%; margin-inline: auto }
+.tabs button { background: none; border: 0; padding: 8px 12px; border-radius: 8px; color: var(--mute); white-space: nowrap; font-size: 14px; position: relative }
+.tabs button:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent) }
+.tabs button[aria-selected="true"] { color: var(--fg) }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--mark) }
+.tabs .n { font: 11px var(--f-mono); color: var(--mark); margin-left: 6px }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 3px; background: var(--card) }
+.seg button { border: 0; background: none; padding: 5px 13px; border-radius: 999px; color: var(--mute); font-size: 13px; white-space: nowrap }
+.seg button:hover { color: var(--fg) }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg) }
+.seg button[data-v="keep"][aria-pressed="true"] { background: #2f7d4f; color: #fff }
+.seg button[data-v="drop"][aria-pressed="true"] { background: var(--mark); color: #fff }
+main { padding-inline: clamp(16px, 3vw, 40px); padding-block: 22px 56px }
+.brief { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 32px; align-items: end; margin-bottom: 16px }
+.brief h1 { font: 600 clamp(30px, 3.6vw, 44px)/1.05 var(--f-ui); letter-spacing: -.025em; margin: 0 0 8px; text-wrap: balance }
+.brief p { margin: 0; max-width: 64ch; color: color-mix(in srgb, var(--fg) 80%, var(--bg)) }
+.dials { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font: 12.5px var(--f-mono); color: var(--mute) }
+.dials b { color: var(--fg); font-weight: 500 }
+.try { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none }
+.try li { font-size: 13px; color: var(--mute); border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px }
+.verdict { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; font-size: 13px; color: var(--mute) }
+.stage { position: relative; border-radius: 16px; overflow: hidden; height: clamp(600px, 78vh, 860px); isolation: isolate; box-shadow: 0 0 0 1px var(--rule) }
+.notes3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 28px; margin-top: 16px }
+.notes3 div { border-top: 1px solid var(--rule); padding-top: 10px; font-size: 14px; min-width: 0 }
+.notes3 strong { display: block; font-weight: 600; margin-bottom: 2px }
+@media (max-width: 720px) { .brief { grid-template-columns: minmax(0, 1fr) } .verdict { align-items: flex-start } .tabs { margin-inline: 0 } }
+
+/* shared: generated stand-ins for page pictures */
+.art { position: absolute; inset: 0; overflow: hidden }
+.art .glyph { position: absolute; right: 8%; bottom: -8%; font: 700 6.5em/1 "Archivo", var(--f-ui); font-stretch: 70%; color: var(--g, #fff) }
+.hand { font-family: var(--f-hand) }
+.btn { border: 1px solid currentColor; background: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; white-space: nowrap; text-decoration: none; display: inline-block; line-height: 1.4 }
+.btn.solid { background: var(--x-ink, var(--fg)); color: var(--x-bg, var(--bg)); border-color: transparent }
+.flipper { position: relative; perspective: 1400px }
+.flipper .fi { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.2,.8,.2,1) }
+.flipper.flipped .fi { transform: rotateY(180deg) }
+.flipper .side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden }
+.flipper .side.b { transform: rotateY(180deg) }
+
+/* ---------- A. Contact Sheet ---------- */
+.dz-contact { --paper: #e7e8e5; --ink: #18191a; --film: #151515; --edge: #e2a640; --sub: #64665f; --hole: #e7e8e5; --printbg: #fafaf8; --x-ink: #18191a; --x-bg: #e7e8e5 }
+[data-mode="night"] .dz-contact { --paper: #1b0e0d; --ink: #f2d5cc; --film: #070404; --edge: #c0603a; --sub: #a3766b; --hole: #2a1514; --printbg: #f3e7e2; --x-ink: #f2d5cc; --x-bg: #1b0e0d }
+.ct { background: var(--paper); color: var(--ink); display: grid; grid-template-rows: auto minmax(0, 1fr); transition: background-color .4s }
+[data-mode="night"] .ct::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255, 60, 30, .16), transparent 70%) }
+.ct-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 20px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) }
+.rolls { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1 1 380px }
+.roll { flex: 0 0 auto; border: 1.5px solid var(--ink); background: none; color: var(--ink); border-radius: 4px; padding: 4px 10px; font: 650 13px/1.2 "Archivo", var(--f-ui); font-stretch: 75%; letter-spacing: .02em; text-transform: uppercase }
+.roll small { font: 11px var(--f-mono); opacity: .7; margin-left: 6px; text-transform: none }
+.roll[aria-pressed="true"] { background: var(--ink); color: var(--paper) }
+.pencil { display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--mark); padding: 2px 2px 3px; min-width: min(240px, 100%) }
+.pencil input { border: 0; outline: 0; background: none; width: 100%; font: 600 22px/1 var(--f-hand); color: var(--ink) }
+.pencil input::placeholder { color: color-mix(in srgb, var(--ink) 40%, transparent) }
+.ct-sheet { overflow-y: auto; padding: 26px clamp(14px, 3vw, 34px) 120px; display: flex; flex-direction: column; gap: 26px; position: relative }
+.sheet-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; align-items: baseline }
+.sheet-head h2 { margin: 0; font: 700 34px/1 "Archivo", var(--f-ui); font-stretch: 72%; text-transform: uppercase; letter-spacing: .01em }
+.sheet-head span { font: 12px var(--f-mono); color: var(--sub) }
+.strip { position: relative; background: var(--film); padding: 20px 10px 10px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; transform: rotate(var(--rot, 0deg)); box-shadow: 0 10px 18px -12px rgba(0, 0, 0, .6) }
+.strip::before, .strip::after { content: ""; position: absolute; left: 6px; right: 6px; height: 6px; background: repeating-linear-gradient(90deg, transparent 0 9px, var(--hole) 9px 17px); border-radius: 1px; opacity: .9 }
+.strip::before { top: 6px } .strip::after { bottom: 3px }
+.frame { position: relative; display: block; border: 0; padding: 0; background: none; text-align: left; cursor: zoom-in; min-width: 0 }
+.frame .pic { display: block; position: relative; aspect-ratio: 3 / 2; overflow: hidden; font-size: 11px }
+.frame .cap { display: block; font: 10.5px/1.3 var(--f-mono); color: var(--edge); margin: 6px 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em }
+.frame.fav .pic::after { content: ""; position: absolute; inset: 0 }
+.frame.fav::after, .frame.picked::after { content: ""; position: absolute; inset: -8px -9px 14px; border: 3px solid var(--mark); border-radius: 48% 52% 44% 56% / 56% 44% 56% 44%; transform: rotate(-3deg); pointer-events: none; z-index: 2 }
+.frame.picked::after { animation: ringIn .7s cubic-bezier(.2, .8, .2, 1) both }
+@keyframes ringIn { from { opacity: 0; transform: rotate(-40deg) scale(1.5) } }
+.frame.dead .pic::before { content: ""; position: absolute; inset: 0; z-index: 2;
+  background: linear-gradient(to top right, transparent calc(50% - 2px), var(--mark) calc(50% - 2px) calc(50% + 1.5px), transparent calc(50% + 1.5px)), linear-gradient(to top left, transparent calc(50% - 2px), var(--mark) calc(50% - 2px) calc(50% + 1.5px), transparent calc(50% + 1.5px)) }
+.ct.searching .frame:not(.hit) { opacity: .22 }
+.frame { transition: opacity .3s }
+.developing .frame .art { animation: negative 1.3s cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(var(--i) * 45ms) }
+@keyframes negative { from { filter: invert(1) hue-rotate(180deg) sepia(.35) contrast(.8) } to { filter: none } }
+.loupe { position: absolute; z-index: 6; width: 168px; height: 168px; border-radius: 50%; overflow: hidden; pointer-events: none; background: #000;
+  box-shadow: 0 0 0 6px #cfd2d6, 0 0 0 7px #858a90, 0 20px 30px rgba(0, 0, 0, .45); opacity: 0; transform: scale(.85); transition: opacity .18s, transform .18s }
+.loupe.on { opacity: 1; transform: none }
+.loupe .lz { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 11px }
+.print { position: absolute; right: 22px; bottom: 20px; z-index: 7; width: min(330px, calc(100% - 44px)); background: var(--printbg); color: #1b1b1b; padding: 12px 12px 14px;
+  box-shadow: 0 24px 40px -18px rgba(0, 0, 0, .55); transform: translateY(130%) rotate(4deg); transition: transform .55s cubic-bezier(.2, .8, .2, 1) }
+.print.on { transform: rotate(-1.2deg) }
+.print .flipper { height: 214px }
+.print .side.a .art { inset: 0 }
+.print .side.b { background: #f1efe9; padding: 12px; display: flex; flex-direction: column; gap: 6px; font: 600 20px/1.1 var(--f-hand); color: #5b5b5b }
+.print .side.b small { font: 11px var(--f-mono); color: #8a8a85 }
+.print h3 { font: 700 20px/1.1 "Archivo", var(--f-ui); font-stretch: 85%; margin: 10px 0 2px }
+.print .meta { font: 11.5px var(--f-mono); color: #66665f }
+.print .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px }
+.print .acts .btn { color: #1b1b1b }
+.print .x { position: absolute; top: -12px; right: -12px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: #1b1b1b; color: #fff; font-size: 16px; line-height: 1 }
+@media (max-width: 720px) { .strip { grid-template-columns: repeat(3, minmax(0, 1fr)) } .loupe { display: none } }
+
+/* ---------- B. The Register ---------- */
+.dz-ledger { --cloth: #284539; --page: #edf0e4; --rule: #b3c8ae; --red: #c8574d; --ink: #1e2640; --sub: #5f6c64; --thumb: #141815; --x-ink: #1e2640; --x-bg: #edf0e4 }
+[data-mode="night"] .dz-ledger { --cloth: #0d1310; --page: #1b201b; --rule: #34463a; --red: #8a4038; --ink: #dfe6d6; --sub: #8c9b8e; --thumb: #070908; --x-ink: #dfe6d6; --x-bg: #1b201b }
+.lg { background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--cloth) 80%, #fff 6%), var(--cloth) 70%); color: var(--ink); display: grid; grid-template-rows: auto minmax(0, 1fr); transition: background-color .4s }
+[data-mode="night"] .lg::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse 55% 60% at 50% 45%, transparent 40%, rgba(0, 0, 0, .55)) }
+.lg-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 22px; color: #e9eee4 }
+.lg-top h2 { margin: 0; font: italic 500 26px/1 "EB Garamond", Georgia, serif }
+.lg-find { display: flex; align-items: center; gap: 8px; border-bottom: 1.5px solid rgba(233, 238, 228, .6); padding: 3px 2px; min-width: min(260px, 100%) }
+.lg-find input { border: 0; outline: 0; background: none; width: 100%; color: #f3f6ef; font: italic 18px "EB Garamond", Georgia, serif }
+.lg-find input::placeholder { color: rgba(233, 238, 228, .55) }
+.lg-top .btn { color: #e9eee4 }
+.book-wrap { min-height: 0; overflow: auto; padding: 4px 56px 28px 22px }
+.book { position: relative; margin: 0 auto; max-width: 1060px; display: grid; grid-template-columns: 1fr 1fr; perspective: 2600px }
+.page { position: relative; background: var(--page); min-height: 560px; padding: 22px 26px 46px 30px; transition: background-color .4s;
+  background-image: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); background-position: 0 93px; background-repeat: no-repeat; background-size: 100% calc(100% - 139px) }
+.page.l { border-radius: 6px 0 0 6px; box-shadow: inset -26px 0 30px -24px rgba(0, 0, 0, .35), 0 20px 40px -20px rgba(0, 0, 0, .6) }
+.page.r { border-radius: 0 6px 6px 0; box-shadow: inset 26px 0 30px -24px rgba(0, 0, 0, .35), 0 20px 40px -20px rgba(0, 0, 0, .6) }
+.page::before { content: ""; position: absolute; top: 60px; bottom: 34px; left: 98px; width: 4px; border-left: 1px solid var(--red); border-right: 1px solid var(--red) }
+.runhead { display: flex; justify-content: space-between; align-items: baseline; height: 40px; font: italic 16px "EB Garamond", Georgia, serif; color: var(--sub); border-bottom: 3px double color-mix(in srgb, var(--ink) 40%, transparent); margin-bottom: 10px }
+.runhead b { font: 500 17px "EB Garamond", Georgia, serif; font-style: normal; color: var(--ink); letter-spacing: .06em; text-transform: uppercase }
+.colhead { display: grid; grid-template-columns: 68px 88px minmax(0, 1fr) 36px; font: 11px "Cutive Mono", var(--f-mono); color: var(--sub); height: 20px; letter-spacing: .04em }
+.row { position: relative; display: grid; grid-template-columns: 68px 88px minmax(0, 1fr) 36px; align-items: end; height: 34px; padding-bottom: 6px; border: 0; background: none; width: 100%; text-align: left; color: inherit; cursor: pointer; border-radius: 2px }
+.row:hover, .row.sel { background: color-mix(in srgb, var(--ink) 7%, transparent) }
+.row .acc, .row .dt { font: 12.5px "Cutive Mono", var(--f-mono); color: var(--sub) }
+.row .dt, .colhead span:nth-child(2) { padding-left: 12px }
+.row .t { font: 17px/1.1 "EB Garamond", Georgia, serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px }
+.row .t i { color: var(--sub); font-size: 15px }
+.row .mn { font: 16px "EB Garamond", Georgia, serif; font-variant-numeric: oldstyle-nums; text-align: right; color: var(--sub) }
+.row .sw { position: absolute; left: -12px; bottom: 9px; width: 5px; height: 16px; border-radius: 1px; background: var(--c) }
+.row.fav .acc::after { content: "✓"; position: absolute; left: -28px; bottom: 2px; font: 600 26px/1 var(--f-hand); color: var(--mark) }
+.row.dead .t { text-decoration: line-through; text-decoration-color: var(--mark); text-decoration-thickness: 1.5px }
+.row.dead .mn::after, .row.gone .mn::after { position: absolute; right: -60px; bottom: 4px; font: 600 19px/1 var(--f-hand); color: var(--mark); white-space: nowrap }
+.row.dead .mn::after { content: "link lost" }
+.row.gone .mn::after { content: "WD" }
+.lg.searching .row.hit .t { box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--mark) 35%, transparent) }
+.folio { position: absolute; bottom: 14px; font: 15px "EB Garamond", Georgia, serif; color: var(--sub); font-variant-numeric: oldstyle-nums }
+.page.l .folio { left: 30px } .page.r .folio { right: 26px }
+.thumbs { position: absolute; right: -40px; top: 54px; display: flex; flex-direction: column; gap: 6px; z-index: 3 }
+.thumbs button { width: 40px; height: 64px; border: 0; border-radius: 0 12px 12px 0; background: var(--thumb); color: #e9eee4; writing-mode: vertical-rl; font: 500 13px "EB Garamond", Georgia, serif; letter-spacing: .06em; padding: 0; transition: transform .25s, background-color .25s }
+.thumbs button:hover { transform: translateX(4px) }
+.thumbs button[aria-pressed="true"] { background: var(--page); color: var(--ink); transform: translateX(-2px); box-shadow: 4px 0 10px -6px rgba(0, 0, 0, .4) }
+.tip { position: absolute; z-index: 4; width: 212px; pointer-events: auto; transform: rotate(-2deg); transition: top .25s cubic-bezier(.2, .8, .2, 1), left .25s, opacity .2s; opacity: 0 }
+.tip.on { opacity: 1 }
+.tip .flipper { height: 236px; cursor: pointer }
+.tip .side { background: #fbfbf8; box-shadow: 0 14px 26px -12px rgba(0, 0, 0, .5); padding: 9px 9px 0 }
+.tip .side.a .pic { position: relative; height: 140px; overflow: hidden; font-size: 11px }
+.tip .side.a h4 { font: 500 16px/1.15 "EB Garamond", Georgia, serif; margin: 8px 2px 2px; color: #1e2640 }
+.tip .side.a small { font: 11px "Cutive Mono", var(--f-mono); color: #6b7369; margin-left: 2px }
+.tip .side.b { padding: 12px; color: #23408f; display: flex; flex-direction: column; gap: 6px }
+.tip .side.b .hand { font-size: 22px; line-height: 1.05; flex: 1 }
+.tip .side.b small { font: 11px "Cutive Mono", var(--f-mono); color: #6b7369 }
+.tip .side.b a { font: 12px "Cutive Mono", var(--f-mono); color: #1e2640; margin-bottom: 10px }
+.turner { position: absolute; top: 0; height: 100%; width: 50%; background: var(--page); z-index: 3; backface-visibility: visible; pointer-events: none;
+  background-image: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px); background-position: 0 72px }
+.turner.fwd { left: 50%; transform-origin: left center; animation: turnF .75s cubic-bezier(.45, .1, .25, 1) forwards; border-radius: 0 6px 6px 0 }
+.turner.back { left: 0; transform-origin: right center; animation: turnB .75s cubic-bezier(.45, .1, .25, 1) forwards; border-radius: 6px 0 0 6px }
+@keyframes turnF { 0% { transform: rotateY(0); filter: brightness(1) } 50% { filter: brightness(.82) } 100% { transform: rotateY(-180deg); filter: brightness(1) } }
+@keyframes turnB { 0% { transform: rotateY(0) } 50% { filter: brightness(.82) } 100% { transform: rotateY(180deg) } }
+@media (max-width: 820px) {
+  .book { grid-template-columns: minmax(0, 1fr) } .page.l, .page.r { border-radius: 6px } .page { min-height: 0 }
+  .page.r { margin-top: 12px } .thumbs { position: static; flex-direction: row; overflow-x: auto; margin-bottom: 10px } .thumbs button { writing-mode: horizontal-tb; width: auto; height: 34px; padding: 0 12px; border-radius: 8px }
+  .book-wrap { padding: 4px 14px 20px } .row.dead .mn::after, .row.gone .mn::after { display: none } .tip { display: none }
+}
+
+/* ---------- C. The Stacks ---------- */
+.dz-stacks { --wall: #eceef1; --shelf: #b7bec7; --shelf-d: #8a939e; --ink: #14171c; --sub: #5b636e; --label: #ffffff; --x-ink: #14171c; --x-bg: #eceef1 }
+[data-mode="night"] .dz-stacks { --wall: #0d0f13; --shelf: #2b3038; --shelf-d: #1c2027; --ink: #e6e8ec; --sub: #8f97a3; --label: #e9eaec; --x-ink: #e6e8ec; --x-bg: #0d0f13 }
+.st { background: var(--wall); color: var(--ink); display: grid; grid-template-rows: auto minmax(0, 1fr); font-family: "Bricolage Grotesque", var(--f-ui); transition: background-color .4s }
+.st-top { position: relative; z-index: 4; background: var(--wall); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 22px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent) }
+.st-top h2 { margin: 0 auto 0 0; font: 700 26px/1 "Bricolage Grotesque", var(--f-ui); font-stretch: 80%; letter-spacing: -.02em }
+.st-find { display: flex; align-items: center; gap: 8px; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 999px; padding: 5px 14px; min-width: min(240px, 100%) }
+.st-find input { border: 0; outline: 0; background: none; width: 100%; font-size: 14px }
+.st-find input::placeholder { color: var(--sub) }
+.st .seg { background: transparent; border-color: color-mix(in srgb, var(--ink) 20%, transparent) }
+.st .seg button[aria-pressed="true"] { background: var(--ink); color: var(--wall) }
+.st-room { overflow-y: auto; padding: 22px clamp(14px, 3vw, 30px) 40px; display: flex; flex-direction: column; gap: 30px; position: relative }
+.bay-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px }
+.bay-head h3 { margin: 0; font: 650 19px/1 "Bricolage Grotesque", var(--f-ui); letter-spacing: -.01em }
+.bay-head span { font: 12px var(--f-mono); color: var(--sub) }
+.shelf { position: relative; display: flex; align-items: flex-end; gap: 3px; padding: 36px 16px 0; min-height: 250px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+  border-bottom: 16px solid var(--shelf); box-shadow: 0 12px 0 -6px var(--shelf-d) }
+.bk { position: relative; flex: 0 0 var(--w); height: var(--h); border: 0; padding: 12px 0 34px; border-radius: 2px 2px 0 0; color: var(--on); cursor: pointer;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .2), transparent 16%, transparent 80%, rgba(0, 0, 0, .26)), var(--c);
+  writing-mode: vertical-rl; display: flex; align-items: center; justify-content: flex-start; gap: 8px; font: var(--wt, 600) 13px/1.1 "Bricolage Grotesque", var(--f-ui); font-stretch: var(--ws, 85%);
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1), filter .3s, opacity .3s; transform-origin: bottom center }
+.bk .bt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-height: calc(var(--h) - 60px) }
+.bk .cn { position: absolute; left: 3px; right: 3px; bottom: 8px; writing-mode: horizontal-tb; background: var(--label); color: #15181d; font: 500 8.5px/1.15 var(--f-mono); text-align: center; padding: 2px 0; border-radius: 1px; letter-spacing: .02em }
+.bk:hover, .bk:focus-visible { transform: translateY(-14px) }
+.bk.lean { transform: rotate(-7deg); transform-origin: bottom left; margin-right: 12px }
+.bk.lean:hover { transform: rotate(-7deg) translateY(-10px) }
+.bk.fav::after { content: ""; position: absolute; top: -18px; left: 34%; width: 7px; height: 30px; background: var(--mark); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); z-index: -1 }
+.bk.dead::before { content: "LINK LOST"; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); writing-mode: vertical-rl; background: #fff; color: var(--mark); font: 600 8px/1 var(--f-mono); padding: 4px 2px; height: 46px; box-shadow: 0 1px 3px rgba(0,0,0,.25); z-index: -1 }
+.bk.gone { filter: grayscale(1) contrast(.85); opacity: .7 }
+.bookend { flex: 0 0 auto; align-self: flex-end; width: 10px; height: 196px; z-index: 2; background: var(--shelf-d); border-radius: 2px 2px 0 0; position: relative; margin: 0 14px 0 8px }
+.bookend span { position: absolute; bottom: calc(100% + 6px); left: -4px; font: 500 11px var(--f-mono); white-space: nowrap; background: var(--label); color: #15181d; padding: 2px 7px; border-radius: 2px }
+.bookend:first-child { margin-left: 0 }
+.st.searching .bk:not(.hit) { opacity: .28; filter: saturate(.3) }
+.st.searching .bk.hit { transform: translateY(-24px) }
+.torch { position: absolute; inset: 0; pointer-events: none; z-index: 3; display: none;
+  background: radial-gradient(circle 240px at var(--mx, 50%) var(--my, 40%), transparent 0, transparent 35%, rgba(4, 5, 7, .82) 100%) }
+[data-mode="night"] .torch { display: block }
+.ob { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--wall) 55%, rgba(0, 0, 0, .45)); backdrop-filter: blur(3px) }
+.ob-book { width: min(760px, 100%); display: grid; grid-template-columns: 1fr 1fr; perspective: 2000px; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .45)) }
+.ob-cover { position: relative; aspect-ratio: 3 / 4; border-radius: 4px 0 0 4px; overflow: hidden; color: var(--on); background: var(--c); font-size: 15px }
+.ob-cover .ttl { position: absolute; left: 0; right: 0; bottom: 0; padding: 50px 20px 20px; font: 700 28px/1.02 "Bricolage Grotesque", var(--f-ui); font-stretch: 80%; letter-spacing: -.02em; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .55)) }
+.ob-page { background: #fbfbf9; color: #1a1d22; border-radius: 0 4px 4px 0; padding: 26px 24px; display: flex; flex-direction: column; gap: 10px; transform-origin: left center; animation: openPage .7s cubic-bezier(.2, .8, .2, 1) both }
+@keyframes openPage { from { transform: rotateY(-100deg); opacity: .4 } to { transform: none; opacity: 1 } }
+.ob-page small { font: 11.5px var(--f-mono); color: #66707c; line-height: 1.6 }
+.ob-page h3 { margin: 0; font: 650 24px/1.1 "Bricolage Grotesque", var(--f-ui); letter-spacing: -.01em }
+.ob-page .hand { font-size: 24px; line-height: 1.1; color: #23408f; flex: 1 }
+.ob-page .acts { display: flex; gap: 8px; flex-wrap: wrap }
+.ob-page .btn { color: #1a1d22 }
+.chips { display: flex; flex-wrap: wrap; gap: 5px }
+.chip { font: 11px var(--f-mono); border: 1px solid currentColor; border-radius: 3px; padding: 1px 6px; opacity: .8 }
+@media (max-width: 640px) { .ob-book { grid-template-columns: minmax(0, 1fr) } .ob-cover { aspect-ratio: 16 / 10; border-radius: 4px 4px 0 0 } .ob-page { border-radius: 0 0 4px 4px } }
+
+/* ---------- D. Salon Wall ---------- */
+.dz-salon { --wall: #eff0ee; --frame: #151515; --mat: #fbfbfa; --ink: #1b1c1e; --sub: #6a6c70; --floor: #c8c9c5; --x-ink: #1b1c1e; --x-bg: #eff0ee }
+[data-mode="night"] .dz-salon { --wall: #17191b; --frame: #070707; --mat: #e4e4e0; --ink: #e7e7e4; --sub: #8e9195; --floor: #0f1011; --x-ink: #e7e7e4; --x-bg: #17191b }
+.sa { background: linear-gradient(transparent calc(100% - 26px), var(--floor) calc(100% - 26px)), var(--wall); color: var(--ink); display: grid; grid-template-rows: auto minmax(0, 1fr); font-family: "Schibsted Grotesk", var(--f-ui); transition: background-color .4s }
+.sa-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 22px }
+.plan { display: grid; grid-template-columns: repeat(3, 44px); grid-auto-rows: 26px; gap: 0; border: 2px solid var(--ink); padding: 0 }
+.plan button { border: 0; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); background: none; font: 600 11px var(--f-mono); color: var(--ink); padding: 0; position: relative }
+.plan button:nth-child(3n) { border-right: 0 } .plan button:nth-child(n+4) { border-bottom: 0 }
+.plan button::after { content: ""; position: absolute; right: -2px; top: 8px; height: 9px; width: 3px; background: var(--wall) }
+.plan button:nth-child(3n)::after { display: none }
+.plan button[aria-pressed="true"] { background: var(--ink); color: var(--wall) }
+.room-name { font: 600 22px/1.1 "Schibsted Grotesk", var(--f-ui); letter-spacing: -.015em; margin-right: auto }
+.room-name small { display: block; font: 12px var(--f-mono); color: var(--sub); letter-spacing: 0; font-weight: 400 }
+.sa-find { display: flex; align-items: center; gap: 8px; border-bottom: 1.5px solid var(--ink); padding: 4px 2px; min-width: min(230px, 100%) }
+.sa-find input { border: 0; outline: 0; background: none; width: 100%; font-size: 15px }
+.sa-find input::placeholder { color: var(--sub) }
+.sa .btn { color: var(--ink) }
+.sa-view { position: relative; overflow: hidden; min-height: 0 }
+.sa-track { display: flex; height: 100%; transition: transform .9s cubic-bezier(.65, 0, .25, 1) }
+.wall-room { flex: 0 0 100%; overflow-y: auto; padding: 18px clamp(18px, 4vw, 56px) 70px }
+.sect { margin-bottom: 46px }
+.sect h3 { margin: 0 0 26px; font: 600 clamp(24px, 3vw, 34px)/1 "Schibsted Grotesk", var(--f-ui); letter-spacing: -.03em; color: color-mix(in srgb, var(--ink) 85%, var(--wall)) }
+.hang { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); grid-auto-rows: 92px; grid-auto-flow: dense; gap: 40px 34px }
+.work { grid-column: span var(--cs); grid-row: span var(--rs); position: relative; display: grid; place-items: center; border: 0; padding: 0; background: none; cursor: pointer; color: inherit; min-width: 0 }
+.work .fr { position: relative; width: var(--fw, 92%); height: var(--fh, 92%); border: var(--bw) solid var(--fc); background: var(--mat); padding: var(--mp); box-shadow: 0 16px 24px -16px rgba(15, 15, 15, .55); transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .4s }
+.work .img { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; font-size: 11px }
+.work:hover .fr, .work:focus-visible .fr { transform: translateY(-5px) }
+.work .plac { position: absolute; left: 50%; top: calc(100% + 4px); transform: translate(-50%, 6px); z-index: 3; width: 170px; background: var(--card-plac, #fff); color: #1b1c1e; text-align: left; padding: 8px 10px; font: 11.5px/1.35 "Schibsted Grotesk", var(--f-ui); box-shadow: 0 6px 16px rgba(0, 0, 0, .14); opacity: 0; pointer-events: none; transition: .25s }
+.work .plac i { display: block; font-size: 13px }
+.work:hover .plac, .work:focus-visible .plac { opacity: 1; transform: translate(-50%, 0) }
+.work.fav .dot { position: absolute; right: -2px; bottom: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--mark) }
+.work.dead .img .art { display: none }
+.work.dead .img::after { content: "Temporarily removed. Link lost."; position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 8px; font: 11px/1.3 var(--f-mono); color: #6a6c70 }
+.work.gone .fr { opacity: .55 }
+.sa.searching .work:not(.hit) .fr { opacity: .12 }
+.sa.searching .work.hit .fr { box-shadow: 0 0 0 3px var(--wall), 0 0 0 5px var(--mark), 0 16px 24px -16px rgba(15, 15, 15, .55) }
+[data-mode="night"] .work::before { content: ""; position: absolute; left: 50%; top: -38%; width: 190%; height: 170%; transform: translateX(-50%); z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 50% 60% at 50% 18%, rgba(255, 236, 205, .17), transparent 70%) }
+.uc { position: absolute; inset: 0; z-index: 8; background: color-mix(in srgb, var(--wall) 94%, transparent); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 48px; align-items: center; padding: 34px clamp(18px, 5vw, 70px); overflow-y: auto }
+.uc .flipper { width: min(100%, 460px); aspect-ratio: 4 / 3; justify-self: end; cursor: pointer; animation: ucIn .6s cubic-bezier(.2, .8, .2, 1) both }
+@keyframes ucIn { from { opacity: 0; transform: scale(.94) } }
+.uc .side.a { border: 14px solid var(--fc); background: var(--mat); padding: 26px; box-shadow: 0 30px 50px -24px rgba(0, 0, 0, .55) }
+.uc .side.a .img { position: relative; width: 100%; height: 100%; overflow: hidden; font-size: 16px }
+.uc .side.b { background: #c9a77c; border: 14px solid #b48e60; display: grid; place-items: center;
+  background-image: linear-gradient(90deg, transparent 47%, #a98457 47% 53%, transparent 53%), linear-gradient(transparent 47%, #a98457 47% 53%, transparent 53%) }
+.uc .label { background: #fbfbf7; color: #23262b; width: 72%; padding: 14px 16px; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transform: rotate(-1.5deg); font: 11.5px/1.5 var(--f-mono) }
+.uc .label .hand { display: block; font-size: 23px; line-height: 1.05; color: #23408f; margin-top: 6px }
+.uc .full { max-width: 40ch }
+.uc .full .site { font: 600 15px "Schibsted Grotesk", var(--f-ui) }
+.uc .full h3 { margin: 4px 0 10px; font: italic 500 clamp(26px, 3vw, 36px)/1.08 "Schibsted Grotesk", var(--f-ui); letter-spacing: -.02em }
+.uc .full p { margin: 0 0 6px; font-size: 14px; color: var(--sub) }
+.uc .full .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px }
+.uc .x { position: absolute; top: 16px; right: 18px }
+@media (max-width: 720px) { .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px } .work { grid-column: span 1 } .uc { grid-template-columns: minmax(0, 1fr); align-content: start } .uc .flipper { justify-self: stretch } .work .plac { display: none } }
+
+/* ---------- Decide ---------- */
+.decide { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start }
+.box { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; padding: 20px; min-width: 0 }
+.box h2 { margin: 0 0 4px; font: 600 22px/1.2 var(--f-ui); letter-spacing: -.015em }
+.box > p { margin: 0 0 14px; color: var(--mute); font-size: 14px }
+.settled { margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 5%, transparent); font-size: 14px }
+.settled strong { font-weight: 600 }
+.score-wrap { overflow-x: auto }
+.score { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13.5px }
+.score th, .score td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--rule) }
+.score thead th { font-weight: 600; font-size: 14px }
+.score tbody th { font-weight: 500; color: var(--mute); width: 22% }
+.score small { display: block; color: var(--mute); font-size: 12px; margin-top: 3px; line-height: 1.35 }
+.dots { display: inline-flex; gap: 4px }
+.dots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fg) 35%, transparent) }
+.dots i.on { background: var(--fg); border-color: var(--fg) }
+.effort { font: 500 11.5px var(--f-mono); border: 1px solid currentColor; border-radius: 4px; padding: 1px 6px }
+.q { border: 0; margin: 0 0 16px; padding: 0; min-width: 0 }
+.q legend { font-weight: 600; font-size: 14px; margin-bottom: 8px; padding: 0 }
+.opts { display: flex; flex-wrap: wrap; gap: 6px }
+.opts label { position: relative; cursor: pointer }
+.opts input { position: absolute; opacity: 0; pointer-events: none }
+.opts span { display: inline-block; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; transition: .15s }
+.opts label:hover span { border-color: var(--mute) }
+.opts input:checked + span { background: var(--fg); color: var(--bg); border-color: var(--fg) }
+.opts input:focus-visible + span { outline: 2px solid var(--mark); outline-offset: 2px }
+#notes { width: 100%; min-height: 80px; resize: vertical; border: 1px solid var(--rule); background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 14px }
+.slip { margin-top: 4px; background: var(--bg); border: 1px dashed color-mix(in srgb, var(--fg) 30%, transparent); border-radius: 8px; padding: 14px 16px; font: 13px/1.6 var(--f-mono); white-space: pre-wrap }
+.slip-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px }
+.slip-acts .btn.solid { padding: 8px 16px; font-size: 14px }
+.save-state { font-size: 13px; color: var(--mute) }
+@media (max-width: 920px) { .decide { grid-template-columns: minmax(0, 1fr) } }
+</style>
+
+<header class="top">
+  <div class="brand">Better Bookmark <span>home screen, round two</span></div>
+  <nav class="tabs" role="tablist" aria-label="Designs">
+    <button role="tab" data-tab="contact" aria-selected="true">Contact Sheet</button>
+    <button role="tab" data-tab="register" aria-selected="false">The Register</button>
+    <button role="tab" data-tab="stacks" aria-selected="false">The Stacks</button>
+    <button role="tab" data-tab="salon" aria-selected="false">Salon Wall</button>
+    <button role="tab" data-tab="decide" aria-selected="false">Decide<span class="n" id="pickCount"></span></button>
+  </nav>
+  <div class="seg" id="modeSeg" role="group" aria-label="Day or night look"><button data-m="day">Day</button><button data-m="night">Night</button><button data-m="auto">Auto</button></div>
+</header>
+
+<main>
+  <section class="panel" data-panel="contact">
+    <div class="brief">
+      <div>
+        <h1>Contact Sheet</h1>
+        <p>A photographer’s proof sheet. Each folder is a roll of film and each bookmark is a frame. Favourites are circled in grease pencil, and dead links are crossed out.</p>
+        <div class="dials"><span>Boldness <b>4</b></span><span>Motion <b>5</b></span><span>Density <b>6</b></span></div>
+        <ul class="try"><li>Hover a frame for the loupe</li><li>Click a frame to pull a print</li><li>Switch rolls</li><li>Write “css” with the grease pencil</li></ul>
+      </div>
+      <div class="verdict">Your call<div class="seg" data-verdict="contact"><button data-v="keep">Keep</button><button data-v="maybe">Maybe</button><button data-v="drop">Drop</button></div></div>
+    </div>
+    <div class="stage ct dz-contact" id="ct">
+      <div class="ct-top">
+        <div class="rolls" id="ctRolls"></div>
+        <label class="pencil" for="ctFind"><input id="ctFind" autocomplete="off" placeholder="find a frame"></label>
+        <button class="btn" id="ctRandom">Random frame</button>
+      </div>
+      <div class="ct-sheet" id="ctSheet"></div>
+      <div class="loupe" id="ctLoupe"><div class="lz" id="ctLz"></div></div>
+      <div class="print" id="ctPrint" aria-live="polite"></div>
+    </div>
+    <div class="notes3">
+      <div><strong>Good for</strong>Seeing a lot at once. Six frames a strip, and the pictures stay large enough to recognise.</div>
+      <div><strong>Watch out for</strong>Long titles. They get one short line on the film edge, so the full title shows only in the print.</div>
+      <div><strong>At night</strong>It becomes a darkroom under a red safelight, which suits the Night Archive.</div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="register" hidden>
+    <div class="brief">
+      <div>
+        <h1>The Register</h1>
+        <p>A library’s accession book. Every bookmark is a numbered entry with its date. The thumb tabs on the page edge take you to a folder, and a picture is tipped in beside the line you point at.</p>
+        <div class="dials"><span>Boldness <b>4</b></span><span>Motion <b>4</b></span><span>Density <b>6</b></span></div>
+        <ul class="try"><li>Point at a line</li><li>Click the tipped-in picture to turn it over</li><li>Use the thumb tabs</li><li>Look up “library”</li></ul>
+      </div>
+      <div class="verdict">Your call<div class="seg" data-verdict="register"><button data-v="keep">Keep</button><button data-v="maybe">Maybe</button><button data-v="drop">Drop</button></div></div>
+    </div>
+    <div class="stage lg dz-ledger" id="lg">
+      <div class="lg-top">
+        <h2 id="lgTitle">Register of accessions</h2>
+        <label class="lg-find" for="lgFind"><input id="lgFind" autocomplete="off" placeholder="Look up an entry"></label>
+        <button class="btn" id="lgRandom">Open at random</button>
+      </div>
+      <div class="book-wrap"><div class="book" id="lgBook"></div></div>
+    </div>
+    <div class="notes3">
+      <div><strong>Good for</strong>Finding by reading. Text first, with dates and reading times lined up in columns.</div>
+      <div><strong>Watch out for</strong>Pictures only appear when you point at a line, so it is less visual than the others.</div>
+      <div><strong>At night</strong>The pages darken and the ink turns pale, like reading by a desk lamp.</div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="stacks" hidden>
+    <div class="brief">
+      <div>
+        <h1>The Stacks</h1>
+        <p>Every bookmark is a book on a shelf. The spine takes the site’s colour, a longer read makes a thicker book, and favourites have a ribbon. Each folder is a shelf.</p>
+        <div class="dials"><span>Boldness <b>5</b></span><span>Motion <b>5</b></span><span>Density <b>5</b></span></div>
+        <ul class="try"><li>Point at a spine</li><li>Click to open the book</li><li>Arrange by colour</li><li>Try Night and move the torch</li></ul>
+      </div>
+      <div class="verdict">Your call<div class="seg" data-verdict="stacks"><button data-v="keep">Keep</button><button data-v="maybe">Maybe</button><button data-v="drop">Drop</button></div></div>
+    </div>
+    <div class="stage st dz-stacks" id="st">
+      <div class="st-top">
+        <h2>The Stacks</h2>
+        <div class="seg" id="stArrange" role="group" aria-label="Arrange books"><button data-a="folder" aria-pressed="true">By folder</button><button data-a="colour" aria-pressed="false">By colour</button><button data-a="date" aria-pressed="false">By date</button></div>
+        <label class="st-find" for="stFind"><input id="stFind" autocomplete="off" placeholder="Find a book"></label>
+        <button class="btn" id="stRandom">Pull a random book</button>
+      </div>
+      <div class="st-room" id="stRoom"></div>
+      <div class="torch" id="stTorch"></div>
+    </div>
+    <div class="notes3">
+      <div><strong>Good for</strong>A big library at a glance. Spines are thin, so a lot fits, and colours make sites easy to spot.</div>
+      <div><strong>Watch out for</strong>Sideways titles are slower to read than flat ones. Search and pointing make up for it.</div>
+      <div><strong>At night</strong>The lights go out and you look around with a torch.</div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="salon" hidden>
+    <div class="brief">
+      <div>
+        <h1>Salon Wall</h1>
+        <p>A gallery where each folder is a room and each bookmark hangs as a framed work with a wall label. Favourites get the gallery’s red dot.</p>
+        <div class="dials"><span>Boldness <b>6</b></span><span>Motion <b>5</b></span><span>Density <b>3</b></span></div>
+        <ul class="try"><li>Pick a room on the floor plan</li><li>Point at a frame for its label</li><li>Click to see it up close, then turn it round</li><li>Visit a random work</li></ul>
+      </div>
+      <div class="verdict">Your call<div class="seg" data-verdict="salon"><button data-v="keep">Keep</button><button data-v="maybe">Maybe</button><button data-v="drop">Drop</button></div></div>
+    </div>
+    <div class="stage sa dz-salon" id="sa">
+      <div class="sa-top">
+        <div class="plan" id="saPlan" role="group" aria-label="Floor plan"></div>
+        <div class="room-name" id="saRoom"></div>
+        <label class="sa-find" for="saFind"><input id="saFind" autocomplete="off" placeholder="Search the collection"></label>
+        <button class="btn" id="saRandom">Visit a random work</button>
+      </div>
+      <div class="sa-view"><div class="sa-track" id="saTrack"></div></div>
+    </div>
+    <div class="notes3">
+      <div><strong>Good for</strong>Calm. Fewer things on screen, each given room, like a favourites shelf you enjoy looking at.</div>
+      <div><strong>Watch out for</strong>Big folders. A room with hundreds of works means a lot of scrolling.</div>
+      <div><strong>At night</strong>The gallery after hours, with a small spotlight over each frame.</div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="decide" hidden>
+    <div class="brief">
+      <div>
+        <h1>Decide</h1>
+        <p>How the four compare with the Card Catalog from round one, and a slip for your choice. Your answers save as you go.</p>
+      </div>
+    </div>
+    <div class="decide">
+      <div class="box">
+        <h2>Side by side</h2>
+        <p>My read, for a library of several hundred bookmarks.</p>
+        <div class="score-wrap"><table class="score" id="score"></table></div>
+      </div>
+      <div class="box">
+        <h2>Your choice</h2>
+        <div class="settled"><strong>Already saved from round one:</strong> Night Archive (Fan and Tunnel) for browsing. Touches: flip for notes, developing pictures, site colours, favourite clip or flag, pick a card.</div>
+        <form id="mix">
+          <fieldset class="q"><legend>Home screen</legend><div class="opts" data-name="home"></div></fieldset>
+          <fieldset class="q"><legend>Runner-up</legend><div class="opts" data-name="second"></div></fieldset>
+          <fieldset class="q"><legend>Anything else</legend><textarea id="notes" placeholder="For example: Stacks, but with the Contact Sheet loupe"></textarea></fieldset>
+        </form>
+        <div class="slip" id="slip"></div>
+        <div class="slip-acts"><button class="btn solid" id="copySlip">Copy for the chat</button><span class="save-state" id="saveState"></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict'
+const $ = (s, r = document) => r.querySelector(s)
+const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const TODAY = new Date('2026-10-03')
+// Sample library, made up for this page. Not the real bookmark database.
+// drawer | divider | site | domain | title | saved | minutes | tags | note | flag
+const RAW = `Design|Inspiration|Awwwards|awwwards.com|Sites of the Day|2026-08-14|4|inspiration,web|Check the Oct winners for folder-tab nav|fav
+Design|Inspiration|One Page Love|onepagelove.com|Portfolio one-pagers|2026-07-02|3|inspiration||
+Design|Inspiration|Are.na|are.na|Channel: index cards and filing systems|2026-09-21|6|archive,research|The Rolodex refs live here|
+Design|Inspiration|Fonts In Use|fontsinuse.com|Swiss posters, 1950 to 1970|2025-11-03|8|type,posters||
+Design|Type|Google Fonts|fonts.google.com|Instrument Serif specimen|2026-05-19|2|type|Pair with Courier for the catalog|
+Design|Type|Klim Type Foundry|klim.co.nz|Söhne: the design information|2024-03-12|12|type,essay||
+Design|Type|Typewolf|typewolf.com|What font is that? Weekly picks|2023-10-08|5|type||dead
+Design|Tools|Coolors|coolors.co|Palette generator|2025-02-11|1|color,tools||
+Design|Tools|Figma|figma.com|Auto layout cheat sheet|2026-01-30|7|figma,tools||
+Design|Tools|Squoosh|squoosh.app|Compress images in the browser|2022-06-17|1|tools||
+Kitchen|Weeknight|Serious Eats|seriouseats.com|Weeknight ramen, upgraded|2026-09-02|9|noodles,quick|Add the miso butter|
+Kitchen|Weeknight|Smitten Kitchen|smittenkitchen.com|Crispy chickpea skillet|2025-03-15|6|vegetarian||fav
+Kitchen|Weeknight|BBC Good Food|bbcgoodfood.com|30-minute dal|2024-12-01|5|vegetarian,quick||
+Kitchen|Baking|King Arthur Baking|kingarthurbaking.com|Sourdough starter, day by day|2024-02-20|14|bread|Feed at 9am and 9pm|
+Kitchen|Baking|Bon Appétit|bonappetit.com|Brown butter chocolate chip cookies|2023-05-07|7|dessert||gone
+Kitchen|Someday|NYT Cooking|cooking.nytimes.com|Whole roast fish with herbs|2022-08-10|8|fish,weekend||
+Kitchen|Someday|Food52|food52.com|Hand-pulled noodles, explained|2021-11-23|16|noodles,project|Try on a rainy Sunday|
+Reading|Essays|Aeon|aeon.co|Why we keep things|2025-07-18|22|memory,essay|Quote about drawers, page 3|fav
+Reading|Essays|The Marginalian|themarginalian.org|Notes on the index card|2024-09-09|11|archive,essay||
+Reading|Essays|Works in Progress|worksinprogress.co|How libraries organised the world|2026-02-27|18|libraries,history||
+Reading|Long reads|The Atlantic|theatlantic.com|The last Rolodex factory|2023-01-14|25|design,history||dead
+Reading|Long reads|Longreads|longreads.com|A year inside a public library|2025-10-30|31|libraries||
+Reading|Long reads|The Verge|theverge.com|Everything is a feed now|2026-06-05|12|tech,culture||
+Reading|Newsletters|Stratechery|stratechery.com|Aggregation theory, revisited|2024-04-22|15|tech||
+Reading|Newsletters|Kottke|kottke.org|Card catalogs of the world|2021-06-02|3|libraries||gone
+Code|Docs|MDN|developer.mozilla.org|CSS transform-style: preserve-3d|2026-09-12|6|css,3d|Needed for the tunnel|
+Code|Docs|React|react.dev|You might not need an effect|2025-08-08|14|react||fav
+Code|Docs|SQLite|sqlite.org|FTS5 full-text search|2024-11-19|20|database,search||
+Code|Snippets|CSS-Tricks|css-tricks.com|A complete guide to grid|2022-03-03|18|css||
+Code|Snippets|Josh W. Comeau|joshwcomeau.com|An interactive guide to flexbox|2025-05-25|24|css||
+Code|Snippets|GitHub|github.com|Chrome bookmarks file parser|2023-07-11|4|tools||dead
+Code|Talks|YouTube|youtube.com|Inventing on Principle|2020-02-14|54|talk,classic|Watch again every January|fav
+Code|Talks|Vimeo|vimeo.com|The art of the card catalog|2022-10-01|19|talk,libraries||
+Travel|Japan 2027|Japan Guide|japan-guide.com|Kyoto in autumn: when to go|2026-08-29|10|japan,plan|Leaves peak mid-November|
+Travel|Japan 2027|Tabelog|tabelog.com|Kissaten in Kyoto|2026-09-25|4|japan,coffee||
+Travel|Japan 2027|Hyperdia|hyperdia.com|Train times Tokyo to Kanazawa|2019-04-30|2|japan||dead
+Travel|Lisbon|Time Out|timeout.com|48 hours in Lisbon|2025-04-04|9|lisbon||
+Travel|Lisbon|Atlas Obscura|atlasobscura.com|Lisbon's hidden azulejo museum|2024-06-16|6|lisbon,museums||fav
+Travel|Gear|Carryology|carryology.com|The one-bag packing list|2023-09-27|13|packing||
+Travel|Gear|Wirecutter|nytimes.com|The best travel adapter|2024-08-02|7|gear||
+Home|Plants|The Sill|thesill.com|Pothos care, simplified|2025-01-09|5|plants|Water every 10 days|
+Home|Plants|Gardeners' World|gardenersworld.com|Overwintering geraniums|2022-10-21|6|garden||
+Home|DIY|Instructables|instructables.com|Build a card-catalog cabinet|2021-03-18|26|woodwork,archive|The original idea!|fav
+Home|DIY|This Old House|thisoldhouse.com|Patching drywall properly|2023-02-02|8|repair||
+Home|Furniture|Vitsœ|vitsoe.com|606 Universal Shelving System|2024-05-30|6|shelving,design||
+Home|Furniture|Muji|muji.com|Oak drawer units|2026-03-08|2|storage||`
+
+const PAL = ['#e1342f', '#f2b705', '#2350d4', '#1e9e5a', '#9b6bff', '#ff7a1a', '#e94b8a', '#0e7c7b', '#c9e83c', '#1b1b1b', '#7a1e43', '#3fa9f5']
+const DIVIDER = ['#7a1e43', '#ea5b24', '#137a63', '#e1342f', '#2350d4', '#5a2a80', '#c24887', '#f2cf1d', '#1b1b1b']
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) } return h >>> 0 }
+const lum = hex => { const n = parseInt(hex.slice(1), 16); const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255) }
+const onColor = hex => lum(hex) > .36 ? '#1f1c18' : '#ffffff'
+const pick = (h, ...avoid) => { for (let i = 0; i < PAL.length; i++) { const c = PAL[(h + i) % PAL.length]; if (!avoid.includes(c)) return c } return PAL[0] }
+
+const BOOKS = RAW.trim().split('\n').map((line, id) => {
+  const [drawer, div, site, domain, title, date, mins, tags, note, flag] = line.split('|')
+  const h = hash(domain + title)
+  const acc = PAL[h % PAL.length]
+  return { id, drawer, div, site, domain, title, date: new Date(date), mins: +mins, tags: tags ? tags.split(',') : [], note, flag, h, acc, on: onColor(acc), pat: (h >>> 11) % 7 }
+})
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+const fmt = d => `${String(d.getDate()).padStart(2, '0')} ${MON[d.getMonth()]} ${d.getFullYear()}`
+const ago = d => { const m = Math.round((TODAY - d) / (30.44 * 864e5)); if (m < 1) return 'this month'; if (m < 12) return `${m} month${m > 1 ? 's' : ''} ago`; const y = Math.round(m / 12); return `${y} year${y > 1 ? 's' : ''} ago` }
+const haystack = b => `${b.title} ${b.site} ${b.domain} ${b.tags.join(' ')} ${b.note} ${b.div} ${b.drawer}`.toLowerCase()
+BOOKS.forEach(b => { b.hay = haystack(b) })
+
+function bg(b) {
+  const h = b.h, c1 = b.acc, c2 = pick(h >>> 3, c1), c3 = pick(h >>> 7, c1, c2), p = '#f4eedf'
+  const x = 20 + (h % 60), y = 20 + ((h >>> 5) % 60), ang = (h >>> 2) % 180
+  switch (b.pat) {
+    case 0: return `radial-gradient(circle at ${x}% ${y}%, ${c2} 0 22%, transparent 22.5%), radial-gradient(circle at ${100 - x}% ${100 - y}%, ${c3} 0 34%, transparent 34.5%), ${c1}`
+    case 1: return `repeating-linear-gradient(${ang}deg, ${c1} 0 14px, ${c2} 14px 28px)`
+    case 2: return `radial-gradient(${c2} 24%, transparent 26%) 0 0 / 20px 20px, ${c1}`
+    case 3: return `repeating-radial-gradient(circle at 50% 115%, ${c1} 0 18px, ${c2} 18px 36px)`
+    case 4: return `radial-gradient(circle at 50% 50%, ${c3} 0 24%, transparent 24.5%), linear-gradient(${ang}deg, ${c1} 50%, ${c2} 50%)`
+    case 5: return `radial-gradient(at ${x}% ${y}%, ${c2}, transparent 55%), radial-gradient(at ${100 - x}% ${y / 2}%, ${c3}, transparent 50%), radial-gradient(at 50% 100%, ${p}, transparent 45%), ${c1}`
+    default: return `conic-gradient(from ${ang}deg at ${x}% ${100 - y}%, ${c1}, ${c2}, ${c3}, ${c1})`
+  }
+}
+const art = (b, glyph = true) => `<div class="art" style="background:${bg(b)}">${glyph && [1, 2, 6].includes(b.pat) ? `<span class="glyph" style="--g:${b.on}">${esc([...b.site][0])}</span>` : ''}</div>`
+
+const DRAWERS = [...new Set(BOOKS.map(b => b.drawer))]
+const FULLMON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const longDate = d => `${d.getDate()} ${FULLMON[d.getMonth()]} ${d.getFullYear()}`
+const matches = (b, q) => !q || b.hay.includes(q)
+const notesOf = b => b.note || 'No notes yet.'
+const oldHalf = [...BOOKS].sort((a, b) => a.date - b.date).slice(0, Math.ceil(BOOKS.length / 2))
+const randomOld = () => oldHalf[Math.floor(Math.random() * oldHalf.length)]
+
+// ---------- shell: tabs ----------
+const onShow = {}
+function showTab(name) {
+  if (!$(`[data-panel="${name}"]`)) name = 'contact'
+  $$('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)))
+  $$('.panel').forEach(p => { p.hidden = p.dataset.panel !== name })
+  try { history.replaceState(null, '', '#' + name) } catch {}
+  onShow[name]?.()
+}
+$$('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)))
+
+// ---------- Day / Night ----------
+// The page keeps one resolved mode on <body>. "Auto" follows the viewer's theme, then the system.
+let modePref = 'auto'
+try { modePref = localStorage.getItem('bb-r2-mode') || 'auto' } catch {}
+const sysDark = matchMedia('(prefers-color-scheme: dark)')
+function resolveMode() {
+  const t = document.documentElement.dataset.theme
+  const night = modePref === 'night' || (modePref === 'auto' && (t === 'dark' || (!t && sysDark.matches)))
+  document.body.dataset.mode = night ? 'night' : 'day'
+  $$('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === modePref)))
+}
+$('#modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  modePref = b.dataset.m
+  try { localStorage.setItem('bb-r2-mode', modePref) } catch {}
+  resolveMode()
+})
+sysDark.addEventListener?.('change', resolveMode)
+new MutationObserver(resolveMode).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+resolveMode()
+
+// ---------- picks ----------
+const NAMES = { contact: 'Contact Sheet', register: 'The Register', stacks: 'The Stacks', salon: 'Salon Wall', catalog: 'Card Catalog (round one)', grid: 'Today’s grid', none: 'No runner-up' }
+const HOME_OPTS = ['contact', 'register', 'stacks', 'salon', 'catalog', 'grid']
+const state = { verdicts: {}, home: '', second: '', notes: '' }
+const LS = 'bb-r2-picks'
+try { Object.assign(state, JSON.parse(localStorage.getItem(LS) || '{}')) } catch {}
+let touched = false, docRef = null, saving = false, again = false, saveTimer = 0
+const setSave = t => { $('#saveState').textContent = t }
+$$('#mix .opts').forEach(box => {
+  const name = box.dataset.name, list = name === 'second' ? [...HOME_OPTS, 'none'] : HOME_OPTS
+  box.innerHTML = list.map(v => `<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"><span>${NAMES[v]}</span></label>`).join('')
+  box.addEventListener('change', e => { state[name] = e.target.value; changed() })
+})
+$('#notes').addEventListener('input', e => { state.notes = e.target.value; changed() })
+$('#mix').addEventListener('submit', e => e.preventDefault())
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-verdict] button'); if (!btn) return
+  const key = btn.parentElement.dataset.verdict
+  state.verdicts = { ...state.verdicts, [key]: state.verdicts[key] === btn.dataset.v ? '' : btn.dataset.v }
+  applyPicks(); changed()
+})
+function applyPicks() {
+  $$('[data-verdict]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state.verdicts[seg.dataset.verdict] === b.dataset.v))))
+  for (const k of ['home', 'second']) $$(`input[name="${k}"]`).forEach(i => { i.checked = i.value === state[k] })
+  $('#notes').value = state.notes || ''
+  renderSlip()
+}
+function slipText() {
+  const v = state.verdicts, pad = s => (s + ' ').padEnd(16, '.') + ' '
+  return [
+    'BETTER BOOKMARK, HOME SCREEN ROUND TWO', '',
+    'Home screen: ' + (NAMES[state.home] || 'not chosen'),
+    'Runner-up:   ' + (NAMES[state.second] || 'not chosen'), '',
+    ...['contact', 'register', 'stacks', 'salon'].map(k => pad(NAMES[k]) + (v[k] || 'no answer').toUpperCase()),
+    ...(state.notes.trim() ? ['', 'Notes:', state.notes.trim()] : []),
+  ].join('\n')
+}
+function renderSlip() {
+  $('#slip').textContent = slipText()
+  const n = Object.values(state.verdicts).filter(Boolean).length
+  $('#pickCount').textContent = n ? String(n) : ''
+}
+function changed() {
+  touched = true
+  try { localStorage.setItem(LS, JSON.stringify(state)) } catch {}
+  renderSlip()
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveRemote, 700)
+}
+async function saveRemote() {
+  if (!docRef) return
+  if (saving) { again = true; return }
+  saving = true; setSave('Saving…')
+  try { await docRef.set({ ...state, updatedAt: new Date().toISOString() }); setSave('Saved. Tell Claude you have picked and it can read this.') }
+  catch (e) { setSave('Kept in this browser. Use Copy to paste it into the chat.'); if (e && e.code === 'invalid_argument') docRef = null }
+  saving = false
+  if (again) { again = false; saveRemote() }
+}
+$('#copySlip').addEventListener('click', () => {
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#slip')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); setSave('Selected. Press Ctrl+C to copy.') }
+  try { navigator.clipboard.writeText(slipText()).then(() => setSave('Copied. Paste it into the chat.'), fallback) } catch { fallback() }
+})
+setSave('Kept in this browser.')
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('db').then(async db => {
+    if (!db) return
+    docRef = db.doc('picks/main')
+    try {
+      const snap = await docRef.get()
+      if (snap.exists && !touched) { Object.assign(state, snap.data()); delete state.updatedAt; applyPicks() }
+      setSave('Your answers save automatically.')
+    } catch { setSave('Kept in this browser. Use Copy to paste it into the chat.') }
+  }).catch(() => {})
+}
+
+// ---------- shared: an overlay closes on Escape ----------
+const closers = []
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closers.forEach(fn => fn()) })
+
+// ---------- A. Contact Sheet ----------
+const ct = $('#ct'), ctSheet = $('#ctSheet'), loupe = $('#ctLoupe'), lz = $('#ctLz'), ctPrint = $('#ctPrint')
+let roll = 'Design'
+const ctQ = () => $('#ctFind').value.trim().toLowerCase()
+function renderRolls() {
+  $('#ctRolls').innerHTML = DRAWERS.map((d, i) => {
+    const n = BOOKS.filter(b => b.drawer === d).length
+    return `<button class="roll" data-r="${esc(d)}" aria-pressed="${!ctQ() && d === roll}">Roll ${String(i + 1).padStart(2, '0')} ${esc(d)}<small>${n} exp</small></button>`
+  }).join('')
+}
+function renderSheet(develop) {
+  const q = ctQ()
+  const list = (q ? BOOKS.filter(b => matches(b, q)) : BOOKS.filter(b => b.drawer === roll)).sort((a, b) => b.date - a.date)
+  const strips = []
+  for (let i = 0; i < list.length; i += 6) strips.push(list.slice(i, i + 6))
+  const head = `<div class="sheet-head"><h2>${q ? 'Found' : esc(roll)}</h2><span>${q ? `${list.length} frame${list.length === 1 ? '' : 's'} for “${esc(q)}”` : `${list.length} exposures, newest first`}</span></div>`
+  const body = list.length
+    ? strips.map((s, si) => `<div class="strip" style="--rot:${(((si * 37) % 13) - 6) / 10}deg">${s.map((b, j) => {
+        const n = si * 6 + j + 1
+        return `<button class="frame ${b.flag || ''}" data-id="${b.id}" style="--i:${n}" aria-label="${esc(b.title)}"><span class="pic">${art(b)}</span><span class="cap">${n} ▸ ${esc(b.title.toUpperCase())}</span></button>`
+      }).join('')}</div>`).join('')
+    : `<p style="font:600 26px var(--f-hand);color:var(--sub)">No frame matches. Try another word.</p>`
+  ctSheet.innerHTML = head + body
+  if (develop && !reduced) { ctSheet.classList.remove('developing'); void ctSheet.offsetWidth; ctSheet.classList.add('developing') }
+}
+$('#ctRolls').addEventListener('click', e => {
+  const b = e.target.closest('.roll'); if (!b) return
+  roll = b.dataset.r; $('#ctFind').value = ''; closePrint(); renderRolls(); renderSheet(true)
+})
+$('#ctFind').addEventListener('input', () => { renderRolls(); renderSheet(false) })
+
+// The loupe is a scaled copy of the frame under the pointer, like a magnifier laid on the sheet.
+let loupeFor = null
+ctSheet.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return
+  const fr = e.target.closest('.frame')
+  if (!fr) { loupe.classList.remove('on'); loupeFor = null; return }
+  const pic = fr.querySelector('.pic'), r = pic.getBoundingClientRect(), sr = ct.getBoundingClientRect()
+  if (loupeFor !== fr) { loupeFor = fr; lz.innerHTML = pic.innerHTML; lz.style.width = r.width + 'px'; lz.style.height = r.height + 'px' }
+  const Z = 2.6, R = 84
+  const px = Math.max(0, Math.min(r.width, e.clientX - r.left)), py = Math.max(0, Math.min(r.height, e.clientY - r.top))
+  lz.style.transform = `translate(${R - px * Z}px, ${R - py * Z}px) scale(${Z})`
+  loupe.style.left = (e.clientX - sr.left - R) + 'px'
+  loupe.style.top = (e.clientY - sr.top - R - 46) + 'px'
+  loupe.classList.add('on')
+})
+ctSheet.addEventListener('pointerleave', () => { loupe.classList.remove('on'); loupeFor = null })
+ctSheet.addEventListener('scroll', () => { loupe.classList.remove('on'); loupeFor = null }, { passive: true })
+
+function openPrint(b) {
+  ctPrint.innerHTML = `<button class="x" aria-label="Put the print away">×</button>
+    <div class="flipper" id="ctFlip"><div class="fi"><div class="side a" style="font-size:16px">${art(b)}</div><div class="side b"><small>ON THE BACK, IN PENCIL</small>${esc(notesOf(b))}<small>${b.tags.map(t => '#' + esc(t)).join(' ')}</small></div></div></div>
+    <h3>${esc(b.title)}</h3><div class="meta">${esc(b.domain)}, saved ${fmt(b.date)}, ${b.mins} min</div>
+    <div class="acts"><button class="btn" data-act="turn">Turn over</button><a class="btn" href="https://${esc(b.domain)}" target="_blank" rel="noopener">Open site</a></div>`
+  ctPrint.classList.add('on')
+}
+function closePrint() { ctPrint.classList.remove('on'); $$('.frame.picked', ctSheet).forEach(f => f.classList.remove('picked')) }
+closers.push(closePrint)
+ctSheet.addEventListener('click', e => { const f = e.target.closest('.frame'); if (f) openPrint(BOOKS[f.dataset.id]) })
+ctPrint.addEventListener('click', e => {
+  if (e.target.closest('.x')) closePrint()
+  else if (e.target.closest('[data-act="turn"], .flipper')) $('#ctFlip').classList.toggle('flipped')
+})
+$('#ctRandom').addEventListener('click', () => {
+  const b = randomOld()
+  roll = b.drawer; $('#ctFind').value = ''; renderRolls(); renderSheet(false)
+  const f = ctSheet.querySelector(`.frame[data-id="${b.id}"]`); if (!f) return
+  const fr = f.getBoundingClientRect(), sr = ctSheet.getBoundingClientRect()
+  ctSheet.scrollTo({ top: ctSheet.scrollTop + fr.top - sr.top - sr.height / 3, behavior: reduced ? 'auto' : 'smooth' })
+  f.classList.add('picked')
+  setTimeout(() => openPrint(b), reduced ? 0 : 700)
+})
+onShow.contact = () => renderSheet(true)
+
+// ---------- B. The Register ----------
+const lg = $('#lg'), lgBook = $('#lgBook')
+let lgFolder = 'Design', pinned = null
+// Accession numbers run in the order things were saved, the way a library numbers its register.
+const ACC = new Map([...BOOKS].sort((a, b) => a.date - b.date).map((b, i) => [b.id, `${b.date.getFullYear()}.${String(i + 1).padStart(3, '0')}`]))
+const shortDate = d => `${String(d.getDate()).padStart(2, '0')} ${MON[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`
+const lgQ = () => $('#lgFind').value.trim().toLowerCase()
+function renderBook() {
+  const q = lgQ()
+  const list = q ? BOOKS.filter(b => matches(b, q)) : BOOKS.filter(b => b.drawer === lgFolder).sort((a, b) => a.date - b.date)
+  const half = Math.ceil(list.length / 2), L = list.slice(0, half), R = list.slice(half)
+  const di = DRAWERS.indexOf(lgFolder), folio = di * 2 + 1
+  const rows = arr => arr.map(b => `<button class="row ${b.flag || ''} ${q ? 'hit' : ''}" data-id="${b.id}" style="--c:${b.acc}"><span class="sw"></span><span class="acc">${ACC.get(b.id)}</span><span class="dt">${shortDate(b.date)}</span><span class="t">${esc(b.title)} <i>${esc(b.site)}</i></span><span class="mn">${b.mins}</span></button>`).join('')
+  const colhead = `<div class="colhead"><span>ACC. NO.</span><span>DATE</span><span>TITLE AND SITE</span><span style="text-align:right">MIN</span></div>`
+  const none = `<p style="font:italic 18px 'EB Garamond',serif;color:var(--sub);margin:14px 0 0 108px">No entry matches.</p>`
+  lgBook.innerHTML = `<div class="thumbs">${DRAWERS.map(d => `<button data-f="${esc(d)}" aria-pressed="${!q && d === lgFolder}">${esc(d)}</button>`).join('')}</div>
+    <div class="page l"><div class="runhead"><b>${q ? 'Look-up' : esc(lgFolder)}</b><span>${q ? `“${esc(q)}”` : 'Accessions'}</span></div>${colhead}${rows(L) || none}<span class="folio">${q ? '' : folio}</span></div>
+    <div class="page r"><div class="runhead"><span>${list.length} entr${list.length === 1 ? 'y' : 'ies'}</span><b>${q ? 'All folders' : esc(lgFolder)}</b></div>${colhead}${rows(R)}<span class="folio">${q ? '' : folio + 1}</span></div>
+    <div class="tip" id="lgTip"></div>`
+  lg.classList.toggle('searching', !!q)
+  pinned = null
+}
+function showTip(rowEl) {
+  const b = BOOKS[rowEl.dataset.id], tip = $('#lgTip')
+  if (tip.dataset.id !== String(b.id)) {
+    tip.dataset.id = b.id
+    tip.innerHTML = `<div class="flipper" title="Click to turn it over"><div class="fi"><div class="side a"><div class="pic">${art(b)}</div><h4>${esc(b.title)}</h4><small>${esc(b.domain)}</small></div>
+      <div class="side b"><small>NOTES</small><div class="hand">${esc(notesOf(b))}</div><small>${b.tags.map(t => '#' + esc(t)).join(' ')}</small><a href="https://${esc(b.domain)}" target="_blank" rel="noopener">Open ${esc(b.domain)} ↗</a></div></div></div>`
+  }
+  const bk = lgBook.getBoundingClientRect(), rr = rowEl.getBoundingClientRect(), onLeft = !!rowEl.closest('.page.l')
+  tip.style.left = (onLeft ? bk.width - 212 - 64 : 64) + 'px'
+  tip.style.top = Math.max(10, Math.min(bk.height - 250, rr.top - bk.top - 100)) + 'px'
+  tip.classList.add('on')
+}
+function hideTip() { const t = $('#lgTip'); if (t) { t.classList.remove('on'); t.querySelector('.flipper')?.classList.remove('flipped') } $$('.row.sel', lgBook).forEach(r => r.classList.remove('sel')); pinned = null }
+closers.push(hideTip)
+lgBook.addEventListener('pointerover', e => { const r = e.target.closest('.row'); if (r && !pinned) showTip(r) })
+lgBook.addEventListener('pointerleave', () => { if (!pinned) hideTip() })
+lgBook.addEventListener('click', e => {
+  const th = e.target.closest('.thumbs button'); if (th) { turnTo(th.dataset.f); return }
+  if (e.target.closest('.tip .flipper') && !e.target.closest('a')) { e.target.closest('.flipper').classList.toggle('flipped'); return }
+  const r = e.target.closest('.row'); if (!r) return
+  $$('.row.sel', lgBook).forEach(x => x.classList.remove('sel'))
+  r.classList.add('sel'); pinned = r.dataset.id
+  $('#lgTip').querySelector('.flipper')?.classList.remove('flipped'); showTip(r)
+})
+lgBook.addEventListener('focusin', e => { const r = e.target.closest('.row'); if (r && !pinned) showTip(r) })
+
+// A page turn: the old page lifts off one side, the new one lands on the other.
+function turnTo(folder) {
+  const q = lgQ()
+  if (folder === lgFolder && !q) return
+  const fwd = DRAWERS.indexOf(folder) >= DRAWERS.indexOf(lgFolder)
+  const oldL = lgBook.querySelector('.page.l').cloneNode(true), oldR = lgBook.querySelector('.page.r').cloneNode(true)
+  $('#lgFind').value = ''; lgFolder = folder; renderBook()
+  if (reduced || innerWidth < 820 || !lgBook.animate) return
+  const newL = lgBook.querySelector('.page.l').cloneNode(true), newR = lgBook.querySelector('.page.r').cloneNode(true)
+  const lay = (el, side) => { el.style.cssText = `position:absolute;top:0;${side}:0;width:50%;height:100%;z-index:3;margin:0`; lgBook.appendChild(el); return el }
+  const stay = lay(fwd ? oldL : oldR, fwd ? 'left' : 'right')
+  const lift = lay(fwd ? oldR : oldL, fwd ? 'right' : 'left')
+  lift.style.transformOrigin = fwd ? 'left center' : 'right center'
+  lift.animate([{ transform: 'rotateY(0)' }, { transform: `rotateY(${fwd ? -90 : 90}deg)`, filter: 'brightness(.78)' }], { duration: 340, easing: 'cubic-bezier(.45,.05,.8,.4)', fill: 'forwards' }).onfinish = () => {
+    lift.remove()
+    const land = lay(fwd ? newL : newR, fwd ? 'left' : 'right')
+    land.style.transformOrigin = fwd ? 'right center' : 'left center'
+    land.animate([{ transform: `rotateY(${fwd ? 90 : -90}deg)`, filter: 'brightness(.78)' }, { transform: 'rotateY(0)' }], { duration: 360, easing: 'cubic-bezier(.2,.6,.3,1)' }).onfinish = () => { land.remove(); stay.remove() }
+  }
+}
+$('#lgFind').addEventListener('input', renderBook)
+$('#lgRandom').addEventListener('click', () => {
+  const b = randomOld()
+  turnTo(b.drawer)
+  setTimeout(() => {
+    const r = lgBook.querySelector(`.row[data-id="${b.id}"]`); if (!r) return
+    r.classList.add('sel'); pinned = String(b.id); showTip(r)
+  }, reduced ? 0 : 760)
+})
+
+// ---------- C. The Stacks ----------
+const st = $('#st'), stRoom = $('#stRoom')
+let arrange = 'folder'
+const hueOf = hex => {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn
+  if (d < .08) return 400 + (1 - mx) * 10 // greys and blacks go to the end of the rainbow
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return (h * 60 + 360) % 360
+}
+const stQ = () => $('#stFind').value.trim().toLowerCase()
+function spine(b) {
+  const w = Math.round(22 + Math.min(1, b.mins / 30) * 40) // a longer read makes a thicker book
+  const h = 168 + (b.h % 44)
+  const wt = 450 + ((b.h >>> 4) % 4) * 100, ws = 75 + ((b.h >>> 6) % 4) * 7
+  return `<button class="bk ${b.flag || ''}" data-id="${b.id}" style="--w:${w}px;--h:${h}px;--c:${b.acc};--on:${b.on};--wt:${wt};--ws:${ws}%" aria-label="${esc(b.title)}, ${esc(b.site)}"><span class="bt">${esc(b.title)}</span><span class="cn">${esc(b.drawer.slice(0, 3).toUpperCase())}<br>${String(b.id + 1).padStart(3, '0')}</span></button>`
+}
+function renderStacks() {
+  const q = stQ()
+  stRoom.innerHTML = DRAWERS.map(d => {
+    let list = BOOKS.filter(b => b.drawer === d), inner
+    if (arrange === 'folder') {
+      inner = [...new Set(list.map(b => b.div))].map(dv => `<span class="bookend"><span>${esc(dv)}</span></span>` + list.filter(b => b.div === dv).map(spine).join('')).join('')
+    } else {
+      list = [...list].sort(arrange === 'colour' ? (a, b) => hueOf(a.acc) - hueOf(b.acc) : (a, b) => b.date - a.date)
+      inner = list.map(spine).join('')
+    }
+    const hits = q ? list.filter(b => matches(b, q)).length : 0
+    return `<div class="bay"><div class="bay-head"><h3>${esc(d)}</h3><span>${list.length} books${q ? `, ${hits} found` : ''}</span></div><div class="shelf">${inner}</div></div>`
+  }).join('')
+  $$('.shelf', stRoom).forEach(s => s.lastElementChild?.classList.add('lean'))
+  st.classList.toggle('searching', !!q)
+  if (q) $$('.bk', stRoom).forEach(el => el.classList.toggle('hit', matches(BOOKS[el.dataset.id], q)))
+}
+// Rearranging slides each book from where it stood to its new place.
+function rearrange(mode) {
+  const first = new Map($$('.bk', stRoom).map(el => [el.dataset.id, el.getBoundingClientRect()]))
+  arrange = mode
+  $$('#stArrange button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === mode)))
+  renderStacks()
+  if (reduced || !stRoom.animate) return
+  $$('.bk', stRoom).forEach(el => {
+    const f = first.get(el.dataset.id); if (!f) return
+    const l = el.getBoundingClientRect(), dx = f.left - l.left, dy = f.top - l.top
+    if (Math.abs(dx) + Math.abs(dy) > 1) el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' })
+  })
+}
+$('#stArrange').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.a !== arrange) rearrange(b.dataset.a) })
+$('#stFind').addEventListener('input', renderStacks)
+function openBook(b) {
+  closeBook()
+  const ob = document.createElement('div'); ob.className = 'ob'
+  ob.innerHTML = `<div class="ob-book" role="dialog" aria-label="${esc(b.title)}">
+    <div class="ob-cover" style="--c:${b.acc};--on:${b.on}">${art(b)}<div class="ttl">${esc(b.title)}</div></div>
+    <div class="ob-page"><small>${esc(b.site)}<br>${esc(b.drawer)}, ${esc(b.div)}<br>Saved ${longDate(b.date)}, ${b.mins} minute read</small>
+      <h3>${esc(b.title)}</h3><div class="hand">${esc(notesOf(b))}</div>
+      <div class="chips">${b.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+      <div class="acts"><a class="btn" href="https://${esc(b.domain)}" target="_blank" rel="noopener">Open site</a><button class="btn" data-close>Put it back</button></div></div></div>`
+  st.appendChild(ob)
+  ob.addEventListener('click', e => { if (e.target === ob || e.target.closest('[data-close]')) closeBook() })
+  ob.querySelector('[data-close]').focus({ preventScroll: true })
+}
+function closeBook() { $$('.ob', st).forEach(o => o.remove()) }
+closers.push(closeBook)
+stRoom.addEventListener('click', e => { const bk = e.target.closest('.bk'); if (bk) openBook(BOOKS[bk.dataset.id]) })
+st.addEventListener('pointermove', e => {
+  const r = st.getBoundingClientRect()
+  st.style.setProperty('--mx', (e.clientX - r.left) + 'px'); st.style.setProperty('--my', (e.clientY - r.top) + 'px')
+})
+$('#stRandom').addEventListener('click', () => {
+  const b = randomOld()
+  $('#stFind').value = ''; renderStacks()
+  const el = stRoom.querySelector(`.bk[data-id="${b.id}"]`); if (!el) return
+  const shelf = el.closest('.shelf'), er = el.getBoundingClientRect(), rr = stRoom.getBoundingClientRect(), sr = shelf.getBoundingClientRect()
+  stRoom.scrollTo({ top: stRoom.scrollTop + er.top - rr.top - rr.height / 2 + er.height / 2, behavior: reduced ? 'auto' : 'smooth' })
+  shelf.scrollTo({ left: shelf.scrollLeft + er.left - sr.left - sr.width / 2, behavior: reduced ? 'auto' : 'smooth' })
+  el.style.transform = 'translateY(-34px)'
+  setTimeout(() => { openBook(b); el.style.transform = '' }, reduced ? 0 : 800)
+})
+
+// ---------- D. Salon Wall ----------
+const sa = $('#sa'), saTrack = $('#saTrack')
+let room = 0
+const FRAMES = [{ fc: '#151515', bw: 6, mp: '13%' }, { fc: '#f7f7f5', bw: 10, mp: '9%' }, { fc: '#9b7a58', bw: 9, mp: '0px' }, { fc: '#151515', bw: 12, mp: '0px' }, { fc: '#2b2b2b', bw: 5, mp: '17%' }]
+const frameOf = b => FRAMES[(b.h >>> 13) % FRAMES.length]
+const saQ = () => $('#saFind').value.trim().toLowerCase()
+function work(b) {
+  // Favourites are hung larger, the way a curator gives the best piece the most wall.
+  const shape = b.flag === 'fav' ? [2, 2] : [[1, 1], [1, 2], [2, 1], [1, 1], [2, 2]][(b.h >>> 9) % 5]
+  const f = frameOf(b), fw = 82 + ((b.h >>> 3) % 14), fh = 78 + ((b.h >>> 7) % 18)
+  return `<button class="work ${b.flag || ''}" data-id="${b.id}" style="--cs:${shape[0]};--rs:${shape[1]};--fc:${f.fc};--bw:${f.bw}px;--mp:${f.mp};--fw:${fw}%;--fh:${fh}%" aria-label="${esc(b.title)}, ${esc(b.site)}">
+    <span class="fr"><span class="img">${art(b)}</span></span>${b.flag === 'fav' ? '<span class="dot"></span>' : ''}
+    <span class="plac"><b>${esc(b.site)}</b><i>${esc(b.title)}, ${b.date.getFullYear()}</i>Web page, ${b.mins} min read</span></button>`
+}
+function renderSalon() {
+  $('#saPlan').innerHTML = DRAWERS.map((d, i) => `<button data-room="${i}" aria-pressed="${i === room}" aria-label="Room ${i + 1}, ${esc(d)}">${i + 1}</button>`).join('')
+  saTrack.innerHTML = DRAWERS.map((d, i) => {
+    const list = BOOKS.filter(b => b.drawer === d)
+    return `<div class="wall-room" data-room="${i}">${[...new Set(list.map(b => b.div))].map(dv => `<div class="sect"><h3>${esc(dv)}</h3><div class="hang">${list.filter(b => b.div === dv).map(work).join('')}</div></div>`).join('')}</div>`
+  }).join('')
+  setRoom(room)
+}
+function setRoom(i) {
+  room = i
+  saTrack.style.transform = `translateX(${-i * 100}%)`
+  $$('#saPlan button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.room === i)))
+  $$('.wall-room', saTrack).forEach(w => { const here = +w.dataset.room === i; w.inert = !here; w.setAttribute('aria-hidden', String(!here)) })
+  const d = DRAWERS[i], list = BOOKS.filter(b => b.drawer === d), walls = new Set(list.map(b => b.div)).size
+  $('#saRoom').innerHTML = `Room ${i + 1}: ${esc(d)}<small>${list.length} works on ${walls} walls</small>`
+}
+function markSalon() {
+  const q = saQ()
+  sa.classList.toggle('searching', !!q)
+  $$('.work', saTrack).forEach(el => el.classList.toggle('hit', !!q && matches(BOOKS[el.dataset.id], q)))
+  if (q && !BOOKS.some(b => b.drawer === DRAWERS[room] && matches(b, q))) {
+    const j = DRAWERS.findIndex(d => BOOKS.some(b => b.drawer === d && matches(b, q))); if (j >= 0) setRoom(j)
+  }
+}
+$('#saPlan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { closeUc(); setRoom(+b.dataset.room) } })
+$('#saFind').addEventListener('input', markSalon)
+function upClose(b) {
+  closeUc()
+  const uc = document.createElement('div'); uc.className = 'uc'; uc.style.setProperty('--fc', frameOf(b).fc)
+  uc.innerHTML = `<button class="btn x" data-close>Back to the wall</button>
+    <div class="flipper" tabindex="0" role="button" aria-label="Turn the frame round"><div class="fi">
+      <div class="side a"><div class="img">${art(b)}</div></div>
+      <div class="side b"><div class="label">${esc(b.drawer.toUpperCase())} / ${esc(b.div.toUpperCase())}<br>ACC. ${String(b.id + 1).padStart(3, '0')}<span class="hand">${esc(notesOf(b))}</span></div></div>
+    </div></div>
+    <div class="full"><div class="site">${esc(b.site)}</div><h3>${esc(b.title)}, ${b.date.getFullYear()}</h3>
+      <p>Web page, ${b.mins} minute read</p><p>${esc(b.drawer)} folder, ${esc(b.div)} wall. Saved ${longDate(b.date)}.</p>
+      ${b.flag === 'fav' ? '<p style="color:var(--mark)">A favourite</p>' : ''}
+      <div class="chips" style="margin-top:12px">${b.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+      <div class="acts"><button class="btn" data-turn>Turn it round</button><a class="btn" href="https://${esc(b.domain)}" target="_blank" rel="noopener">Open site</a></div></div>`
+  sa.appendChild(uc)
+  const fl = uc.querySelector('.flipper')
+  uc.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeUc(); else if (e.target.closest('[data-turn], .flipper') && !e.target.closest('a')) fl.classList.toggle('flipped') })
+  fl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fl.classList.toggle('flipped') } })
+  uc.querySelector('[data-close]').focus({ preventScroll: true })
+}
+function closeUc() { $$('.uc', sa).forEach(u => u.remove()); if (!saQ()) { sa.classList.remove('searching'); $$('.work.hit', saTrack).forEach(w => w.classList.remove('hit')) } }
+closers.push(closeUc)
+saTrack.addEventListener('click', e => { const w = e.target.closest('.work'); if (w) upClose(BOOKS[w.dataset.id]) })
+$('#saRandom').addEventListener('click', () => {
+  const b = randomOld()
+  $('#saFind').value = ''; closeUc(); setRoom(DRAWERS.indexOf(b.drawer))
+  const el = saTrack.querySelector(`.work[data-id="${b.id}"]`); if (!el) return
+  setTimeout(() => {
+    const wr = el.closest('.wall-room'), er = el.getBoundingClientRect(), rr = wr.getBoundingClientRect()
+    wr.scrollTo({ top: wr.scrollTop + er.top - rr.top - rr.height / 3, behavior: reduced ? 'auto' : 'smooth' })
+    sa.classList.add('searching'); el.classList.add('hit')
+    setTimeout(() => upClose(b), reduced ? 0 : 900)
+  }, reduced ? 0 : 900)
+})
+
+// ---------- Decide ----------
+const dots = n => `<span class="dots" aria-label="${n} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`
+const COLS = ['Contact Sheet', 'The Register', 'The Stacks', 'Salon Wall', 'Card Catalog']
+const SCORE = [
+  ['Finding one bookmark', [4, 'Frames are big enough to spot'], [5, 'Reads like a list; dates line up'], [3, 'Sideways titles are slower'], [2, 'Built for looking, not hunting'], [4, 'Search flags cards in place']],
+  ['Seeing a lot at once', [5, 'Six frames a strip, many strips'], [4, 'About 26 entries a spread'], [5, 'Thin spines; a big library fits'], [2, 'A few works per wall'], [4, 'A divider of cards at a time']],
+  ['Pictures', [5, 'Every frame shows its picture'], [2, 'Only when you point at a line'], [3, 'Colour on the spine, picture inside'], [5, 'Pictures are the whole point'], [4, 'A picture on every card']],
+  ['Delight', [4, 'The loupe and grease pencil'], [3, 'The page turn and red ink'], [5, 'Colour sorting and the torch'], [4, 'Red dots and the back of the frame'], [3, 'Warm and crafted']],
+  ['Copes with 1,000+ bookmarks', [4, 'Long rolls just add strips'], [5, 'Registers are built for thousands'], [4, 'Long shelves scroll sideways'], [2, 'Big rooms get long'], [4, 'Folders split it up']],
+]
+const EFFORT = [['Medium', 'Mostly a grid, plus the loupe'], ['Medium', 'Lists are easy; the page turn takes care'], ['Medium', 'Spines are simple; arranging needs care'], ['Medium', 'The hanging layout needs tuning'], ['Medium', 'From round one']]
+$('#score').innerHTML = `<thead><tr><th></th>${COLS.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>
+  ${SCORE.map(([label, ...cols]) => `<tr><th scope="row">${label}</th>${cols.map(([n, note]) => `<td>${dots(n)}<small>${note}</small></td>`).join('')}</tr>`).join('')}
+  <tr><th scope="row">Work to build</th>${EFFORT.map(([l, note]) => `<td><span class="effort">${l}</span><small>${note}</small></td>`).join('')}</tr></tbody>`
+
+// ---------- start ----------
+renderRolls(); renderSheet(false); renderBook(); renderStacks(); renderSalon(); applyPicks()
+showTab(location.hash.slice(1) || 'contact')
+})()
+</script>
+
+</body></html>
