@@ -53,7 +53,7 @@ Setting up a new computer:
 1. Install **Git** (git-scm.com) and **Node.js** 20.11 or newer, the LTS download from nodejs.org.
 2. Get the code: `git clone https://github.com/nischal-masand/Better-bookmark.git`, then `cd Better-bookmark` and `npm install`. On the work computer, where GitHub is blocked, clone `https://gitlab.com/nischal_masand/Better-bookmark.git` instead.
 3. Tell Git who is committing, once per computer: `git config --global user.name "Nischal Masand"` and `git config --global user.email` with the maintainer's own address.
-4. Sending changes back needs a sign-in on that computer. The first `git push` opens a browser window to sign in: GitHub account `nischal-masand`, or GitLab account `nischal_masand` on the work computer. The sign-in is the maintainer's to do.
+4. Sending changes back needs a sign-in on that computer. The first `git push` opens a browser window to sign in: GitHub account `nischal-masand`, or on the work computer a GitLab account: `nischal_masand` (the owner) or the work-email account `nischal.masand` (added as Maintainer, so it can save to `main` too). The sign-in is the maintainer's to do.
 5. Check it works: `npm test`, then `npm run demo` and open `http://localhost:5173`.
 6. For the redesign: `git switch ui-experiments` and open the files in `experiments/` in a browser.
 
