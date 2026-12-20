@@ -16,7 +16,8 @@ if (process.argv.includes('--reset')) fs.rmSync(dataDir, { recursive: true, forc
 // sample. The copy must exist before start: given a missing path, the server quietly falls
 // back to the real Chrome profile.
 if (!fs.existsSync(bookmarks)) {
-  fs.mkdirSync(dataDir, { recursive: true })
+  // Start from the saved library, pictures included, so nothing has to be fetched.
+  fs.cpSync(path.join(root, 'demo', 'library'), dataDir, { recursive: true })
   fs.copyFileSync(path.join(root, 'demo', 'Bookmarks'), bookmarks)
 }
 
