@@ -6,7 +6,7 @@ For accounts, the release process, the decisions behind the setup, and troublesh
 
 ## Start here
 
-The maintainer works from more than one computer, and an assistant's memory does not travel between them. Before starting work, read in `docs/MAINTAINING.md` the **At a glance** table, **History** and **Not done yet / ideas** for where things stand. If the work touches the look of the app, read [`docs/REDESIGN.md`](docs/REDESIGN.md) too. When a lasting decision is made, record it in those files, not only in your own memory. On a computer set up recently, **Working from another computer** in `docs/MAINTAINING.md` has the setup steps.
+The maintainer works from more than one computer, and an assistant's memory does not travel between them. Before starting work, read in `docs/MAINTAINING.md` the **At a glance** table, **History** and **Not done yet / ideas** for where things stand. If the work touches the look of the app, read [`docs/REDESIGN.md`](docs/REDESIGN.md) too. When a lasting decision is made, record it in those files, not only in your own memory. The code is on GitHub (public) and in a private GitLab copy used from the work computer, which cannot reach GitHub; **Working from another computer** says how to keep the two in step. On a computer set up recently, **Working from another computer** in `docs/MAINTAINING.md` has the setup steps.
 
 ## Working with the maintainer
 

@@ -7,6 +7,7 @@ A record of how this project is published, what accounts and settings are involv
 | What                     | Where                                                                                               |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
 | Source code (public)     | [github.com/nischal-masand/Better-bookmark](https://github.com/nischal-masand/Better-bookmark)      |
+| Private copy (work)      | [gitlab.com/nischal_masand/Better-bookmark](https://gitlab.com/nischal_masand/Better-bookmark)      |
 | Installable package      | [npmjs.com/package/better-bookmark](https://www.npmjs.com/package/better-bookmark)                  |
 | GitHub account           | `nischal-masand`                                                                                    |
 | npm account              | `nischalmasand` (no hyphen)                                                                         |
@@ -20,6 +21,7 @@ A record of how this project is published, what accounts and settings are involv
 ## Glossary
 
 - **GitHub**: where the code lives. Public, so anyone can read it, report problems, or suggest changes.
+- **GitLab**: a service like GitHub. A private copy of the code lives there for the work computer, which cannot reach GitHub.
 - **npm**: the store that hosts the ready-to-run package. Publishing puts a new version on the shelf.
 - **npx**: the command that fetches a package from npm and runs it in one step. It's how users install this app.
 - **Pull request (PR)**: a proposed set of changes on GitHub, shown side by side for review before it's accepted.
@@ -49,11 +51,18 @@ The maintainer works on this project from more than one computer. Everything nee
 Setting up a new computer:
 
 1. Install **Git** (git-scm.com) and **Node.js** 20.11 or newer, the LTS download from nodejs.org.
-2. Get the code: `git clone https://github.com/nischal-masand/Better-bookmark.git`, then `cd Better-bookmark` and `npm install`.
+2. Get the code: `git clone https://github.com/nischal-masand/Better-bookmark.git`, then `cd Better-bookmark` and `npm install`. On the work computer, where GitHub is blocked, clone `https://gitlab.com/nischal_masand/Better-bookmark.git` instead.
 3. Tell Git who is committing, once per computer: `git config --global user.name "Nischal Masand"` and `git config --global user.email` with the maintainer's own address.
-4. Sending changes back to GitHub needs a sign-in on that computer. The first `git push` opens a browser window to sign in to the `nischal-masand` account. The sign-in is the maintainer's to do.
+4. Sending changes back needs a sign-in on that computer. The first `git push` opens a browser window to sign in: GitHub account `nischal-masand`, or GitLab account `nischal_masand` on the work computer. The sign-in is the maintainer's to do.
 5. Check it works: `npm test`, then `npm run demo` and open `http://localhost:5173`.
 6. For the redesign: `git switch ui-experiments` and open the files in `experiments/` in a browser.
+
+**The code lives in two places, and they do not update each other.** GitHub is the main, public home, and the only place a release can be made from. GitLab holds a private copy for the work computer. On the work computer, plain `git pull` and `git push` use GitLab. On the home computer, `origin` is GitHub and a second destination named `gitlab` is GitLab, so carry work across both ways:
+
+- Before starting at home: `git pull gitlab main`, to bring in anything done at work.
+- After pushing at home: `git push gitlab main` as well, so the work computer sees it. Do the same for `ui-experiments` when it changes.
+
+GitLab ignores `.github/workflows/`, so nothing runs automatically there: no checks, no publishing.
 
 **The library is per computer.** `data/` is never in Git, so a new computer starts with an empty library and fills it from _that_ computer's Chrome bookmarks. Tags, notes and hidden bookmarks from another computer do not follow.
 
@@ -207,6 +216,7 @@ The pictures in `docs/images/` come from a separate demo copy of the app, never 
 - **2026-10-03 to 10-06: redesign prototypes.** Four rounds of clickable design prototypes; picks and open questions in [`REDESIGN.md`](REDESIGN.md).
 - **2026-12-20: open tabs, copy links, calmer cards.** Bookmarks open in a Chrome tab get a green dot (the extension reports open tabs; the list is kept in memory only, never saved). **Copy links** copies a selection as a Markdown list. Pictures that would be cropped too hard are shown whole against a blurred copy, and a toolbar switch shows plain generated cards instead. A delete that never reaches Chrome now leaves the bookmark hidden and says so in the main banner. The extension gained the "tabs" permission, so existing users must press reload on it at `chrome://extensions` once.
 - **2026-12-20: `npm run demo`.** A sample library from the "AI things" folder, saved with its pictures so it works offline, for UI work on a computer without the real profile or the extension. Also fixed `npm run dev`, where every change made through Vite's page (tag, hide, favourite) was refused as cross-origin: Vite's proxy now passes its own page's requests on as the server's own.
+- **2026-12-20: private GitLab copy.** Both branches copied to `gitlab.com/nischal_masand/Better-bookmark` for the work computer, which cannot reach GitHub.
 - **2026-12-20: prototypes saved.** The redesign prototype pages copied into `experiments/` on the `ui-experiments` branch, so they are not tied to one claude.ai account.
 
 ## Not done yet / ideas
